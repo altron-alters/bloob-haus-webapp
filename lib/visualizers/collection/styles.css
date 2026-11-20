@@ -591,3 +591,49 @@
     min-height: 0;
   }
 }
+
+/* ── display: table — one row per page (title + subtitle, then show_fields columns) ── */
+.collection-visualizer .fp-table-wrap { width: 100%; overflow-x: auto; }
+.collection-visualizer .fp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-body);
+  color: var(--text-color);
+}
+.collection-visualizer .fp-table th,
+.collection-visualizer .fp-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.8rem 1rem 0.8rem 0;
+  border-bottom: 1px solid var(--border-color);
+  font-weight: 400;
+}
+.collection-visualizer .fp-table thead th {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-light, var(--text-color));
+  border-bottom: 1px solid var(--accent-color);
+  padding-top: 0;
+}
+.collection-visualizer .fp-table td { font-size: 0.9rem; color: var(--text-light, var(--text-color)); white-space: nowrap; }
+.collection-visualizer .fp-table__link { text-decoration: none; color: inherit; display: block; }
+.collection-visualizer .fp-table__title { display: block; color: var(--accent-color); font-size: 1.05rem; line-height: 1.3; }
+.collection-visualizer .fp-table__link:hover .fp-table__title { text-decoration: underline; text-underline-offset: 3px; }
+.collection-visualizer .fp-table__subtitle { display: block; margin-top: 0.2rem; font-size: 0.9rem; line-height: 1.35; color: var(--text-light, var(--text-color)); }
+.collection-visualizer .fp-table tbody tr:hover { background: color-mix(in srgb, var(--accent-color) 5%, transparent); }
+
+/* Phones: each row becomes a small block; field cells show their label. */
+@media (max-width: 640px) {
+  .collection-visualizer .fp-table thead { display: none; }
+  .collection-visualizer .fp-table,
+  .collection-visualizer .fp-table tbody,
+  .collection-visualizer .fp-table tr,
+  .collection-visualizer .fp-table th,
+  .collection-visualizer .fp-table td { display: block; width: 100%; }
+  .collection-visualizer .fp-table tr { border-bottom: 1px solid var(--border-color); padding: 0.75rem 0; }
+  .collection-visualizer .fp-table th,
+  .collection-visualizer .fp-table td { border: 0; padding: 0.1rem 0; white-space: normal; }
+  .collection-visualizer .fp-table td:empty { display: none; }
+  .collection-visualizer .fp-table td::before { content: attr(data-label) ": "; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; }
+}

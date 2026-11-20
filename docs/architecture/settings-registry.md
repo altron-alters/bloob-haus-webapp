@@ -558,6 +558,8 @@ Full reference: `lib/visualizers/collection/schema.md`. Settings added since:
 | `excerpt_length` | int or `"N sentences"` | `30` (words) | Length of the post-card excerpt (added 2026-10-26) |
 | `titles` | `page` / `link` | `page` | Card title: the page's own title, or the link text from the list (added 2026-10-26) |
 | `search` | | combined; **`off` for a hand-written list** | A curated list has no filter box unless `search:` asks for one (added 2026-10-26) |
+| `images` | `with` / `without` | all | Keep only pages that have a picture (`with`) or that have none (`without`). AE /projects/: photo grid with `with`, table of the rest with `without` (added 2026-11-20) |
+| `display: table` | | | One row per page: title (link) + subtitle, then a column per `show_fields` entry; stacks on phones. `title_label` names the first column (default `Title`) (added 2026-11-20) |
 
 Post-card excerpts, dates and tags come from `_data/pagePreviews.json`, written by the
 preprocessor (excerpt: `excerpt:` or `description:` frontmatter, else the first prose of
