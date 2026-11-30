@@ -1167,3 +1167,11 @@ html { margin-top: 0 !important; }
   /* Two classes: the shared card-preview stylesheet (text-align: center) loads after this one. */
   .projects .projects__all-projects { margin-bottom: 2.5rem; text-align: left; }
 }
+
+/* ── /projects/: photo-less projects as an index under the photo cards (collection rest: index) ── */
+.collection-visualizer {
+  --collection-index-heading-color: var(--color-orange);
+  --collection-rest-gap: 4rem;
+}
+.collection-visualizer .fp-rest__title { font-size: clamp(1.6rem, 2.6vw, 2.1rem); line-height: 1.15; }
+.collection-visualizer .fp-index__title { font-weight: 500; }
