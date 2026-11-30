@@ -1167,3 +1167,6 @@ html { margin-top: 0 !important; }
   /* Two classes: the shared card-preview stylesheet (text-align: center) loads after this one. */
   .projects .projects__all-projects { margin-bottom: 2.5rem; text-align: left; }
 }
+
+/* Services path (::: services style=path), 2026-11-30: the first stop's dot is orange. */
+.services { --services-path-start: var(--color-orange); }
