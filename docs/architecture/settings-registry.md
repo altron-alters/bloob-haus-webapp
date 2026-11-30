@@ -560,6 +560,8 @@ Full reference: `lib/visualizers/collection/schema.md`. Settings added since:
 | `search` | | combined; **`off` for a hand-written list** | A curated list has no filter box unless `search:` asks for one (added 2026-10-26) |
 | `images` | `with` / `without` | all | Keep only pages that have a picture (`with`) or that have none (`without`). AE /projects/: photo grid with `with`, table of the rest with `without` (added 2026-11-20) |
 | `display: table` | | | One row per page: title (link) + subtitle, then a column per `show_fields` entry; stacks on phones. `title_label` names the first column (default `Title`) (added 2026-11-20) |
+| `display: index` | | | One line per page (title, then `show_fields` values joined with ` · `), grouped under `group_by` (alphabetical, pages missing the field last under "Other"; no counts). Two columns on wide screens (added 2026-11-30) |
+| `rest` | `index` / `list` / `table` / `off` | off | Also list the source's pages the main display left out (dropped by `images:` or cut by `limit:`), after it, inside the same search box. Ignored for a hand-written list. `rest_title` (h2), `rest_text`, `rest_group_by`, `rest_fields` set it up. AE /projects/: photo cards, then photo-less projects as `rest: index` by building type (added 2026-11-30) |
 
 Post-card excerpts, dates and tags come from `_data/pagePreviews.json`, written by the
 preprocessor (excerpt: `excerpt:` or `description:` frontmatter, else the first prose of
