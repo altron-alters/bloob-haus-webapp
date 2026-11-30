@@ -3,7 +3,7 @@
   "type": "build-time",
   "activation": "container",
   "trigger": "services",
-  "description": "Transforms a ::: services block into the theme's two-column services section. First ## heading = section title; first paragraph = description text; bullet list items = service entries with arrow icons.",
+  "description": "Transforms a ::: services block into the services section. First heading = title (level kept); plain lines = description; list items = services. Headings one level below the title start groups; style=path draws the groups as a timeline (a swipe deck on phones).",
   "detect": {
     "selectors": [
       ".services"

@@ -438,6 +438,22 @@ return `<section class="my-section${extraClass}"${styleAttr}>...</section>`;
 
 ---
 
+### `::: services` groups and `style=path` (added 2026-11-30)
+
+Headings inside the block are **relative**: the first heading is the title and keeps its level
+(`##` → `h2`); headings exactly one level below it (`###` under `##`, `##` under `#`) start
+groups. A group's plain lines are its one-line intro, its list items its services (rendered as
+`<li>`, not headings). A block with no groups renders the original flat layout.
+
+| Opener setting | Values | Default | What it does |
+|---|---|---|---|
+| `style` | `path` | columns | `path`: groups become stops on a timeline line; first bullets align across stops; on phones a swipe deck with previous / next and a `1 / 4` counter (`browser.js`). |
+
+Theme token: `--services-path-start` colours the first stop's dot (default `--accent-color`).
+
+**UI convention (all shapes):** section headings are relative. A subsection is always one level
+below its section title, never a fixed level.
+
 ### Article-shape sizing tokens (`bloob-shape: article`)
 
 The shared `article` shape (`lib/visualizers/article/styles.css`) reads its font sizes and
