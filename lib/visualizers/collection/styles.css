@@ -665,6 +665,9 @@
   margin-bottom: 0.35rem;
 }
 .collection-visualizer .fp-index__list { list-style: none; margin: 0; padding: 0; }
+.collection-visualizer .fp-index__item { list-style: none; margin: 0; padding: 0; }
+.collection-visualizer .fp-index__item::before,
+.collection-visualizer .fp-index__item::marker { content: none; }
 .collection-visualizer .fp-index__item[hidden] { display: none; }
 .collection-visualizer .fp-index__link {
   display: flex;
