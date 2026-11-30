@@ -1179,3 +1179,16 @@ html { margin-top: 0 !important; }
   --musings-bg: #fdfcf0;
 }
 .musings-wall__quote p { font-family: var(--font-body); }
+
+/* Musings wall: same left edge and title size as the other homepage sections (services,
+   about), 2026-11-30. The shape's own frame is a centered 1200px column. */
+.musings-wall__inner { max-width: none; padding-left: 1.25rem; padding-right: 1.25rem; }
+@media only screen and (min-width: 768px)  { .musings-wall__inner { padding-left: 3.75rem;  padding-right: 3.75rem; } }
+@media only screen and (min-width: 1024px) { .musings-wall__inner { padding-left: 8.875rem; padding-right: 8.875rem; } }
+@media only screen and (min-width: 2560px) { .musings-wall__inner { max-width: 126.625rem; padding-left: 0; padding-right: 0; margin-left: auto; margin-right: auto; } }
+.musings-wall__title {
+  font-size: var(--section-title-size);
+  line-height: var(--section-title-line);
+  font-weight: 500;
+  text-align: left;
+}
