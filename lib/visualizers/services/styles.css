@@ -324,3 +324,22 @@
   .services-path__nav button:disabled { opacity: 0.35; cursor: default; }
   .services-path__count { font-size: 0.875rem; color: var(--text-light, var(--text-color)); font-variant-numeric: tabular-nums; }
 }
+
+/* Older themes size every h3 / p inside .services (theme.min.css); keep the stop's own
+   hierarchy: bold name, small intro line. */
+.services .services-path__stop .services-path__name,
+.services .services-group .services-group__name {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.services .services-path__stop .services-path__text,
+.services .services-group .services-group__text {
+  font-size: 0.95rem;
+  line-height: 1.4;
+  font-weight: 400;
+}
+@media only screen and (max-width: 767px) {
+  .services .services-path__stop .services-path__name { font-size: 1.125rem; }
+  .services .services-path__stop .services-path__text { font-size: 0.875rem; }
+}
