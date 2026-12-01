@@ -145,6 +145,33 @@ behavior (drag physics, Swiper) on top of markup that already exists.
 | `slider` | Swiper carousel (requires Swiper loaded by theme) | Swiper init |
 | `bubbles` | Circular bubbles, scatter layout | search filtering (CSS-only hover) |
 | `marbles` | Draggable marbles with collision + float | drag physics, search filtering |
+| `table` | One row per page: title + subtitle, then a column per `show_fields` entry | search filtering |
+| `index` | Lines grouped under `group_by` (monograph-index style), `show_fields` after each title | search filtering; empty groups hide |
+
+### `rest:` — the pages the main display left out
+
+`rest: index | list | table` draws, after the main display and inside the same `.fp-seo-wrapper`,
+every page of the source that the main display did **not** show (dropped by `images:`, cut by
+`limit:`). One search box filters both parts; a group or the whole rest section hides while a
+search leaves it empty. Unset (or `off`) emits nothing, so existing collections are byte-identical.
+A hand-written list has no rest.
+
+````markdown
+```collection
+source: folder=projects
+images: with
+display: cards
+show_fields: building_type, location, sqft, services
+rest: index
+rest_title: More projects
+rest_text: Projects we can't show photos of yet.
+rest_group_by: building_type
+rest_fields: location
+```
+````
+
+`rest_title` renders as an `h2`, group headings as `h3`. Themes colour them with
+`--collection-rest-title-color` and `--collection-index-heading-color`.
 
 ## Width preference
 

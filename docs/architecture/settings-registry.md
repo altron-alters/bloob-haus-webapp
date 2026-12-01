@@ -438,6 +438,22 @@ return `<section class="my-section${extraClass}"${styleAttr}>...</section>`;
 
 ---
 
+### `::: services` groups and `style=path` (added 2026-11-30)
+
+Headings inside the block are **relative**: the first heading is the title and keeps its level
+(`##` → `h2`); headings exactly one level below it (`###` under `##`, `##` under `#`) start
+groups. A group's plain lines are its one-line intro, its list items its services (rendered as
+`<li>`, not headings). A block with no groups renders the original flat layout.
+
+| Opener setting | Values | Default | What it does |
+|---|---|---|---|
+| `style` | `path` | columns | `path`: groups become stops on a timeline line; first bullets align across stops; on phones a swipe deck with previous / next and a `1 / 4` counter (`browser.js`). |
+
+Theme token: `--services-path-start` colours the first stop's dot (default `--accent-color`).
+
+**UI convention (all shapes):** section headings are relative. A subsection is always one level
+below its section title, never a fixed level.
+
 ### Article-shape sizing tokens (`bloob-shape: article`)
 
 The shared `article` shape (`lib/visualizers/article/styles.css`) reads its font sizes and
@@ -558,6 +574,10 @@ Full reference: `lib/visualizers/collection/schema.md`. Settings added since:
 | `excerpt_length` | int or `"N sentences"` | `30` (words) | Length of the post-card excerpt (added 2026-10-26) |
 | `titles` | `page` / `link` | `page` | Card title: the page's own title, or the link text from the list (added 2026-10-26) |
 | `search` | | combined; **`off` for a hand-written list** | A curated list has no filter box unless `search:` asks for one (added 2026-10-26) |
+| `images` | `with` / `without` | all | Keep only pages that have a picture (`with`) or that have none (`without`). AE /projects/: photo grid with `with`, table of the rest with `without` (added 2026-11-20) |
+| `display: table` | | | One row per page: title (link) + subtitle, then a column per `show_fields` entry; stacks on phones. `title_label` names the first column (default `Title`) (added 2026-11-20) |
+| `display: index` | | | One line per page (title, then `show_fields` values joined with ` · `), grouped under `group_by` (alphabetical, pages missing the field last under "Other"; no counts). Two columns on wide screens (added 2026-11-30) |
+| `rest` | `index` / `list` / `table` / `off` | off | Also list the source's pages the main display left out (dropped by `images:` or cut by `limit:`), after it, inside the same search box. Ignored for a hand-written list. `rest_title` (h2), `rest_text`, `rest_group_by`, `rest_fields` set it up. AE /projects/: photo cards, then photo-less projects as `rest: index` by building type (added 2026-11-30) |
 
 Post-card excerpts, dates and tags come from `_data/pagePreviews.json`, written by the
 preprocessor (excerpt: `excerpt:` or `description:` frontmatter, else the first prose of

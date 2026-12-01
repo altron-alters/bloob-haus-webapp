@@ -1167,3 +1167,54 @@ html { margin-top: 0 !important; }
   /* Two classes: the shared card-preview stylesheet (text-align: center) loads after this one. */
   .projects .projects__all-projects { margin-bottom: 2.5rem; text-align: left; }
 }
+
+/* ── /projects/: photo-less projects as an index under the photo cards (collection rest: index) ── */
+.collection-visualizer {
+  --collection-index-heading-color: var(--color-orange);
+  --collection-rest-gap: 4rem;
+}
+.collection-visualizer .fp-rest__title { font-size: clamp(1.6rem, 2.6vw, 2.1rem); line-height: 1.15; }
+.collection-visualizer .fp-index__title { font-weight: 500; }
+.collection-visualizer .fp-index__group { margin-bottom: 2.25rem; }
+.collection-visualizer .fp-index__heading {
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.15rem;
+  border-bottom: 2px solid var(--color-orange);
+}
+
+/* Musings shape (voices wall, ::: musings), 2026-11-23: Alter palette for the card tones on a
+   warm white section. The shape reads these tokens but never sets them (see its schema.md). */
+.musings-wall {
+  --musings-tone-accent-bg: var(--accent-color);
+  --musings-tone-accent-fg: #ffffff;
+  --musings-tone-mint-bg: var(--color-mint);
+  --musings-tone-mint-fg: #1c1c2e;
+  --musings-tone-paper-bg: #ffffff;
+  --musings-tone-paper-fg: #1c1c2e;
+  --musings-tone-warm-bg: var(--color-orange);
+  --musings-tone-warm-fg: #ffffff;
+  --musings-tone-ink-bg: #1c1c2e;
+  --musings-tone-ink-fg: #fdfcf0;
+  --musings-bg: #fdfcf0;
+}
+.musings-wall__quote p { font-family: var(--font-body); }
+
+/* Musings wall: same left edge and title size as the other homepage sections (services,
+   about), 2026-11-30. The shape's own frame is a centered 1200px column. Two classes deep:
+   the shape's stylesheet loads after main.css and would win a tie. */
+.musings-wall .musings-wall__inner { max-width: none; padding-left: 1.25rem; padding-right: 1.25rem; }
+@media only screen and (min-width: 768px)  { .musings-wall .musings-wall__inner { padding-left: 3.75rem;  padding-right: 3.75rem; } }
+@media only screen and (min-width: 1024px) { .musings-wall .musings-wall__inner { padding-left: 8.875rem; padding-right: 8.875rem; } }
+@media only screen and (min-width: 2560px) { .musings-wall .musings-wall__inner { max-width: 126.625rem; padding-left: 0; padding-right: 0; margin-left: auto; margin-right: auto; } }
+.musings-wall .musings-wall__title {
+  font-size: var(--section-title-size);
+  line-height: var(--section-title-line);
+  font-weight: 500;
+  text-align: left;
+}
+/* Services path (::: services style=path), 2026-11-30: the first stop's dot is orange. */
+.services { --services-path-start: var(--color-orange); }
