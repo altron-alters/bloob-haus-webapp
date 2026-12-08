@@ -78,3 +78,10 @@ html.bh-js .bloob-object[data-assembles].is-assembled {
 @media (prefers-reduced-motion: reduce) {
   html.bh-js .bloob-object[data-assembles].is-assembled { transition: none; }
 }
+
+/* Look closer (zoom.js): the part grows in place over the page, then springs back. */
+.bloob-object .bh-zooming { z-index: 100; }
+.bloob-object .bh-zoom-return { transition: transform 0.38s cubic-bezier(0.22, 1.2, 0.36, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .bloob-object .bh-zoom-return { transition: none; }
+}

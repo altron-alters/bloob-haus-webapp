@@ -52,8 +52,15 @@ design. *Leon, 2026-11-23.*
    2026-11-14.*
 6. **Zooming in should not easily look bad.** Pinch in on any object and it holds up: textures are
    drawn (vector strands, SVG noise filters that re-render), not bitmaps that blur or turn to grit;
-   hairlines stay hairlines. Check every new look at 300% before calling it done. *Default. Leon,
+   hairlines stay hairlines. Check every new look at 300% before calling it done. Since 2026-12-08 two fingers enlarge the
+   object itself up to 4 times (#35), so this is what a visitor sees. *Default. Leon,
    2026-11-14.*
+35. **An object can be looked at closer.** Two fingers on an object enlarge it in place and move it
+    with the fingers, the page staying where it is; letting go springs it back. A trackpad pinch does
+    the same, the enlarged object following the pointer until it leaves. While it is large it holds
+    still and draws sharper. The browser's own zoom still works everywhere else. *Firm. Leon,
+    2026-12-08, the vinyl sleeve on a phone: "objects are objects". `visualizers.md` → "Look
+    closer".*
 7. **The drawing shows the state.** Sealed, torn, opened: seen, not labelled. The words are there
    for screen readers. *Default. 2026-11-12.*
 8. **The object holds only what its maker put there.** The paper of a letter holds what the writer

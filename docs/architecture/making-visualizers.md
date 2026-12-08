@@ -228,6 +228,10 @@ note, an example, and its rules. A rung-0 page carries its example note inside i
   must not appear layer by layer. Set `"assembles": true` in the manifest and call
   `BloobObjects.assembled(el)` once everything is drawn; if the effect can't run, call it once the
   plain picture has loaded.
+- **It can be looked at closer.** Two fingers enlarge any object in place and let it spring back;
+  the page does that for you. Mark the part that grows with `data-bloob-zoom` if it is not the
+  whole closed look. If you draw on a canvas, listen for `bloob:zoom` (`{ scale, active }`): hold
+  still and draw sharper while it is active.
 - **Opening is one number.** Draw every moment between closed (0) and open (1) from a single progress
   value. The page around the visualizer counts the click; the visualizer draws.
 - Load heavy libraries only on pages where the visualizer appears.

@@ -133,6 +133,19 @@ A calling card should announce the **need** — what this is, why it matters, wh
 
 ---
 
+## An object can be handled (2026-12-08)
+
+An object is a thing, so a visitor treats it like one: picks it up, moves it, holds it close to see
+the details. Leon, looking at the vinyl sleeve on a phone: "objects are objects", and two fingers
+should bring the sleeve's pictures close while the page stays where it is, then let it go back.
+
+Looking closer is the first of these that every object has: two fingers (or a trackpad pinch)
+enlarge the object in place over the page, and letting go springs it back. The page does not zoom;
+the object does, because the object is what someone wants to see. Moving is partly there (a mouse
+drags a room's marbles around, `room-play.js`); taking an object along is not built. How it works:
+`visualizers.md` → "Look closer"; the parts a shape declares: `shapes.md` → template shapes.
+
+---
 ## Placement is the new backlink
 
 > *"Walking side by side, what's in the ambient environment influences our communication."* — Chris Rose

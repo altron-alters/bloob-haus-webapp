@@ -293,6 +293,32 @@ object assembled once its closed-look picture (`closedLookReady`) and the peeked
 stylesheets have loaded, then opens it. When the shape's script is present its live layer still
 replaces the baked look afterwards, which it does without a jump.
 
+## Look closer (Leon, 2026-12-08)
+
+Every object can be looked at closer, the way you hold a thing near your eyes: **two fingers
+enlarge it in place, up to 4 times, and move it with the fingers; the page stays where it is;
+letting go springs it back.** On a computer a trackpad pinch does the same (ctrl + wheel, or
+Safari's gesture events); there is no letting go on a trackpad, so the enlarged object follows the
+pointer like a magnifying glass and springs back when the pointer leaves it, on a click, a plain
+scroll or Escape. Leon asked for it on the vinyl sleeve on a phone: "objects are objects".
+
+The engine does it for every object (`_engine/zoom.js`, started with the toolbox), so a visualizer
+writes no gesture code. What a visualizer does:
+
+- **Mark the part that grows** with `data-bloob-zoom` when it is not the whole closed part (the
+  vinyl sleeve marks the sleeve, not its title). `data-bloob-zoom="off"` opts out, for a shape that
+  uses two fingers itself.
+- **A canvas or 3D look listens to `bloob:zoom`** (`{ scale, active }` on the object; the last one
+  is `{ scale: 1, active: false }`). While active it holds still, a pinch never spins or drags it,
+  and it draws more pixels so its details hold up: the vinyl sleeve multiplies its pixel ratio by
+  the scale, up to a 2048 px canvas side (`sharpRatio`). A look drawn in HTML, SVG or CSS needs
+  nothing: the browser redraws it sharp.
+- **Its pictures should be big enough to be looked at.** The sleeve's covers are 2250 px; at 4
+  times on a phone that is the limit of what shows.
+
+Only the object grows: the part gets `touch-action: pan-x pan-y`, so one finger still scrolls the
+page, and the browser's own pinch zoom still works everywhere else.
+
 ## The engine — `lib/visualizers/_engine/` (2026-11-02)
 
 The one home for what every visualizer needs and should never rewrite: filling a template shape
