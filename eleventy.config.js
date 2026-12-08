@@ -18,7 +18,7 @@ import { loadTemplateShapes, objectData } from "./scripts/utils/template-shapes.
 import { stripInlineMarkdown } from "./scripts/utils/title-deduplicator.js";
 import { slugifyTag } from "./scripts/utils/tag-extractor.js";
 import { renderRoom, roomNodes, nodesForUrls } from "./lib/visualizers/_engine/room.js";
-import { renderObject } from "./lib/visualizers/_engine/index.js";
+import { renderObject, shareActions } from "./lib/visualizers/_engine/index.js";
 import { headInitScript } from "./lib/visualizers/_engine/head-init.js";
 import { smartTitleCase } from "./scripts/utils/smart-title-case.js";
 import { encodeSrcset, encodeSrcsetAttributes } from "./scripts/utils/srcset-encode.js";
@@ -97,7 +97,8 @@ export default async function (eleventyConfig) {
     return renderObject(
       shape,
       { data, html: content, url: this.page?.url, pageId: ctx.bloobPageId || this.page?.url },
-      { inside: inside == null ? null : String(inside) },
+      // The share buttons the site chose (features.share_buttons in _bloob-settings.md); unset, all.
+      { inside: inside == null ? null : String(inside), share: shareActions(siteConfig.features?.share_buttons) },
     );
   });
   // {% bloobRoom folder %}: a folder's pages as their closed objects (themes with objects). Reads
