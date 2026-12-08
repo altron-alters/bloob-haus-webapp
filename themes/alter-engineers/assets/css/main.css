@@ -11,6 +11,7 @@
   --border-color: rgba(91, 93, 211, 0.15);
   --card-bg:      #ffffff;
   --link-color:   var(--accent-color);
+  --object-shadow: rgba(28, 28, 46, 0.28);  /* the shadow an object casts (the vinyl sleeve): dark navy, not brown */
   --color-mint:   #b6fad1;
   --color-orange: #e0643d;
   /* Certification plaque metals (award-badge visualizer: LEED and similar plaques) */
@@ -1230,4 +1231,13 @@ html { margin-top: 0 !important; }
 .entry-content > [data-pagefind-body] > .bloob-object {
   margin-top: var(--article-padding-top);
   margin-bottom: var(--spacing-lg);
+}
+/* The article inside an object: the object already clears the nav, and its sheet has its own
+   side padding, so the article's page-level padding steps aside. */
+.bloob-object .article-page {
+  padding: var(--spacing-sm) 0 var(--spacing-md);
+}
+/* Share buttons are square, like every other control on the site. */
+.bloob-share__btn {
+  border-radius: var(--border-radius-sm);
 }
