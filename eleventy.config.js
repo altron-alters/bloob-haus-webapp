@@ -29,6 +29,7 @@ import {
   detectVisualizers,
   renderAssetTags,
 } from "./scripts/utils/visualizer-detection.js";
+import { versionAssetUrls, assetVersioner } from "./scripts/utils/asset-versions.js";
 
 // Auto-discover magic machines from lib/magic-machines/
 // Each machine needs a manifest.json with a "route" field and an app.entry path.
@@ -796,6 +797,18 @@ export default async function (eleventyConfig) {
         .replace("<!--bloob:visualizer-css-->", tags.css)
         .replace("<!--bloob:visualizer-js-->", tags.js);
     });
+
+    // Asset versions (features.asset_versions, off unless a site turns it on): ?v=<hash of the
+    // file> on every link to the site's own scripts and stylesheets, so a deploy reaches browsers
+    // that keep files for hours. After visualizer-assets, so the tags it writes are versioned too.
+    if (siteConfig.features?.asset_versions === true) {
+      const versions = assetVersioner(SRC, pathPrefix);
+      eleventyConfig.on("eleventy.before", () => versions.clear());
+      eleventyConfig.addTransform("asset-versions", function (content) {
+        if (!this.page.outputPath?.endsWith(".html")) return content;
+        return versionAssetUrls(content, versions.versionOf);
+      });
+    }
 
     eleventyConfig.on("eleventy.after", () => {
       if (!perPageEnabled) {
