@@ -55,6 +55,7 @@ Technical
 | `technical` | categories whose name contains "technical" or "nerdy" | Comma list of category names to put in the Technical fold instead. |
 | `technical_label` | `Technical musings` | Text of the fold's toggle. |
 | `bg`, `color` | none | Section color pair, same vocabulary as other shapes (`bg=dark`, `bg=#1a1a1a`). |
+| `id` | `musings` | HTML `id` on the section, so a menu link like `/#musings` lands on it. |
 
 ## Rendering
 
