@@ -352,6 +352,7 @@ Documented in full in `docs/architecture/themes.md` → "Baseline Features Contr
 | `features.og_images` | `true` | OG preview image generation |
 | `features.tags` | `true` | Tag system |
 | `features.image_zoom` | `true` | PhotoSwipe click-to-zoom (see wiring guide below) |
+| `features.tool_belt` | `true` | The haus's tool belt (reading settings, day/night, notes, sign-in) and the peek eyes beside links, on a theme that draws objects. `false` in `_bloob-settings.md` keeps a site's objects and leaves both out: the theme writes `<html data-bh-belt="off">` and the engine reads it (`_engine/toolbelt.js` `beltOff`). Read by bloob-haus-26 and alter-engineers; a test checks every theme that loads the engine. Off: alterengineers.com (2026-12-08). |
 | `features.magic_machines` | `true` | Serve magic machine GUI tools at `/magic-machine/*`; disable for client/professional sites |
 | `features.transclusion_indicators` | `true` | Site-wide default for transclusion indicator display. When `false`, all `![[embeds]]` across the site are inlined seamlessly. Override per-page with `transclusion_indicators:` frontmatter. |
 | `features.date_from_filename` | — | Internal: what `url.date_prefix: keep` maps to. On its own in a `sites/*.yaml` (legacy) it still means "date stays in the URL". It no longer gates `date_created` — the filename date always fills a missing one (2026-11-10). |
