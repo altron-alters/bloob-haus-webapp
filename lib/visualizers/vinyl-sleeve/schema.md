@@ -2,14 +2,18 @@
 
 A record sleeve with its record inside. Closed, it shows its cover. Click it and the sleeve turns
 to the front, the record slides out, and the page with its music video opens below. Click again
-and the record goes back in. Drag to turn the sleeve by hand.
+and the record goes back in. Spin it by hand the way a letter turns: drag sideways and it turns
+with your finger, flick it and it carries on, and it comes to rest on the nearest side (spinning
+tucks the record in but leaves the page open). A vertical swipe still scrolls the page. When the
+page opens some other way (arriving from another page of the site, a `#link`), the record comes
+out to match.
 
 | key | required | default | meaning |
 |---|---|---|---|
 | `bloob-shape` | yes | | `vinyl-sleeve` |
 | `title` | yes | | the cover's title |
 | `front`, `back` | yes | | square cover pictures (2250 px works well); a path next to the note or a name |
-| `label` | no | a plain cream label | the record label's art |
+| `label` | no | a plain cream label | the record label's art. **Not visible yet:** the record only comes a third of the way out, so its label stays inside the sleeve (TECH-DEBT #54) |
 | `start_side` | no | `back` | which side shows first: `back` or `front` |
 | `vinyl_color` | no | `#0b0b0d` | the record's color |
 | `youtube` | no | | the music video, shown when the record is out |

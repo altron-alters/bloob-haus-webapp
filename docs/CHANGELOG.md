@@ -6,6 +6,15 @@ Development session history and completed work.
 
 ## Session Log
 
+### Session 78 — December 8, 2026: the objects engine on alterengineers.com, the vinyl sleeve spins (AE fork, branch `upstream-merge-2026-12-08`, not merged)
+**Worked on:** the AE fork merged Leon's main (195 commits: the objects engine, vinyl sleeve, letter, compass and more) so a vault note with `bloob-shape: vinyl-sleeve` (Halloween 2026) can live on alterengineers.com inside the site's nav and footer.
+
+- **Rule 6 in `CLAUDE.md`, "the content repo can set it"** (Leon): anything a site owner might want to change is settable from `_bloob-settings.md` or frontmatter; reuse a switch before inventing one. In the settings registry and DECISIONS too; IDEAS gets the standalone content repo (its own theme and visualizers). Sent to Leon's repo as PR #33.
+- **`features.tool_belt: false`** (`_bloob-settings.md`): a site keeps its objects without the haus's tool belt or the peek eyes. The theme writes `<html data-bh-belt="off">`, the engine reads it (`toolbelt.js` `beltOff`). bloob-haus-26 and alter-engineers read the setting; `tests/engine/belt-off.test.js` checks every theme that loads the engine.
+- **vinyl-sleeve:** spins by hand like the letter (`restingFace`, `settleStep`, tested); a phone can scroll past it (`touch-action: pan-y`); the 3D follows the page when something else opens or closes it (arriving from inside the site left the page open and the sleeve shut); the canvas stays reachable for screen readers; nothing is drawn off screen; corners follow `--border-radius` (bloob-haus-26's sheet 14px → 12px, the cover stays 4px). A review against the trinity left three rows: TECH-DEBT #54 (the label is never seen), #55 (three.js from a CDN), #56 (the flat cover's size and caching).
+- **alter-engineers theme:** `objects: true`; the engine's head lines, stylesheet and script load only on a page with an object (`pageHasObject`, checked against the engine's markup; `bloobObjects` was already the name of the shape-identity data); an object as the page clears the fixed nav; tokens `--link-color`, `--font-label`, `--object-shadow`; square share buttons. A page drops the frame with `hide_nav` / `hide_footer` (the planned `chrome: none` was dropped: the switch already existed).
+- **Checked:** a build of all 99 pages from the real vault matches the pre-merge build except the share bar's hover (upstream), one optimized image (upstream) and the new `data-bh-belt` attribute; no page loads the engine until the Halloween note is published. The detection audit passes 13/13 signatures on 102 pages. Tests: 2022 pass; the 14 that fail also fail on untouched upstream on Windows (line endings) or are browser-timing tests that pass alone.
+
 ### Session 77 — November 16, 2026: the letter moves in (branch `letter-visualizer`, not merged)
 **Worked on:** H1 of "one home for drawing code" (cloud `docs/DECISIONS.md`, 2026-11-16): the letter's pure drawing code now lives in `lib/visualizers/letter/`.
 
