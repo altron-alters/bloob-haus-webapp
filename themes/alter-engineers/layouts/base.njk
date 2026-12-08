@@ -1,7 +1,7 @@
 <!doctype html>
 {#- A page that draws an object (a vinyl sleeve) loads the engine; every other page stays as it was. -#}
 {#- The engine's own markup, not just the word: old project notes say `bloob-object:` in their YAML. -#}
-{%- set bloobObjects = 'class="bloob-object bloob-object--' in ("" ~ content) %}
+{%- set pageHasObject = 'class="bloob-object bloob-object--' in ("" ~ content) %}
 <html lang="en-US" class="wf-active"{% if site.features.tool_belt == false %} data-bh-belt="off"{% endif %}{% if body_class and "home" in body_class %} style="background-color:#5b5dd3"{% endif %}>
     {% include "partials/head.njk" %}
     <body class="wp-theme-alter-engineers{% if body_class %} {{ body_class }}{% endif %}">
