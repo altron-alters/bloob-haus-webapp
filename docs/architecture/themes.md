@@ -1,6 +1,6 @@
 # Theme Architecture
 
-**Status:** Two themes (`warm-kitchen`, `marbles-pouch` in progress), contract updated
+**Status:** `bloob-haus-26` is the base haus every haus starts from (leons since 2026-11-02); `warm-kitchen`, `marbles-pouch`, `melt`, `alter-engineers` stay; contract updated
 **Location:** `docs/architecture/`
 **Updated:** 2026-02-28
 
@@ -32,7 +32,8 @@ themes/
 │   │   ├── css/main.css
 │   │   └── objects/          ← Default object-type images for this theme
 │   └── theme.yaml
-├── marbles-pouch/            ← Leon's marbles theme
+├── marbles-pouch/            ← Leon's marbles theme (until 2026-11-02)
+├── bloob-haus-26/            ← the base haus: objects on a dawn/dusk world (objects: true); leons since 2026-11-02
 │   ├── layouts/
 │   ├── partials/
 │   │   ├── banner.njk        ← Full-width banner (object-aware)
@@ -534,7 +535,7 @@ themes/[theme-name]/assets/css/visualizers/[visualizer-name].css
 
 Use this for theme personality on top of shared components — e.g., making `.fp-card__title` orange in the AE theme while keeping the shared layout in `lib/visualizers/folder-preview/styles.css`. Keep overrides minimal: only properties that differ from the shared baseline.
 
-Full details in [visualizers.md → Theme-specific visualizer CSS overrides](visualizers.md).
+Full details in [site-builder-visualizers.md → Theme-specific visualizer CSS overrides](site-builder-visualizers.md).
 
 ### Visualizer CSS Contract
 

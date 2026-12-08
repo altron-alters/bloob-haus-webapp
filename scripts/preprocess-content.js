@@ -29,6 +29,7 @@ import {
   resolveAttachments,
   resolveAttachmentRef,
   copyAttachments,
+  selectReferencedAttachments,
   extractFirstImage,
 } from "./utils/attachment-resolver.js";
 import {
@@ -49,10 +50,11 @@ import { stripLeadingTitleHeading, stripInlineMarkdown } from "./utils/title-ded
 import { injectContainerRaw } from "./utils/inject-container-raw.js";
 import { extractSettingsBlock } from "./utils/extract-settings-block.js";
 import { getLastModifiedDate } from "./utils/git-date-extractor.js";
-import { stripDatePrefix } from "./utils/date-prefix.js";
+import { stripDatePrefix, resolveDatePrefixMode } from "./utils/date-prefix.js";
+import { buildDateRedirects } from "./utils/date-redirects.js";
 import { smartTitleCase } from "./utils/smart-title-case.js";
 import { slugifyPath } from "./utils/slug-strategy.js";
-import { extractTags, buildTagIndex } from "./utils/tag-extractor.js";
+import { extractTags, yamlTags, buildTagIndex } from "./utils/tag-extractor.js";
 import { buildGraph } from "./utils/graph-builder.js";
 import { resolveRedirect } from "./utils/redirect-resolver.js";
 import {
@@ -63,8 +65,13 @@ import {
 } from "./utils/bloob-objects-reader.js";
 import { safeDecode } from "./utils/safe-decode.js";
 import { extractExcerpt } from "./utils/page-excerpt.js";
-import { buildSeoDescription } from "./utils/seo-description.js";
+import { pageShape, loadTemplateShapes, themeSupportsObjects, templateShapeLayout } from "./utils/template-shapes.js";
+import { dropHausStampedKeys } from "./utils/haus-stamped.js";
+import { catalogFields } from "./utils/catalog-fields.js";
+import { cleanMarkdownForSharing } from "./utils/share-markdown.js";
+import { resolveAttachmentPath } from "./utils/attachment-resolver.js";
 import { isPageUnlisted, isInUnlistedFolder } from "./utils/unlisted-folders.js";
+import { buildSeoDescription } from "./utils/seo-description.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, "..");
@@ -163,6 +170,10 @@ export async function preprocessContent({
   // not from env vars that may not be set (e.g. during `npm run dev:*`).
   const siteName = resolveSiteName();
   const siteConfig = await loadSiteConfig(siteName, { contentDir });
+  // Template shapes (lib/visualizers/*/manifest.json "format": "template") are drawn by the engine.
+  // Without their own layout.njk they only come alive on a theme with objects: true.
+  const templateShapes = await loadTemplateShapes(path.join(ROOT_DIR, "lib/visualizers"));
+  const themeHasObjects = themeSupportsObjects(siteConfig, ROOT_DIR);
   const publishOptions = {
     ...(siteConfig.content?.publish_mode && { publishMode: siteConfig.content.publish_mode }),
     ...(siteConfig.content?.blocklist_tag && { blocklistTag: siteConfig.content.blocklist_tag }),
@@ -210,13 +221,12 @@ export async function preprocessContent({
   // Step 3: Build file index
   console.log("\n--- Step 3: Building file index ---");
   const slugStrategy = process.env.SLUG_STRATEGY || "slugify";
-  // Jekyll-style date-prefixed filenames — two independent opt-in behaviors:
-  //   date_from_filename: a leading YYYY-MM-DD- supplies date_created when
-  //     frontmatter omits one; the prefix STAYS in the URL slug.
-  //   date_prefix_slugs: strip that prefix from the URL slug (clean URLs).
-  // A site can enable either, both, or neither.
-  const dateFromFilename = siteConfig.features?.date_from_filename === true;
-  const datePrefixSlugs = siteConfig.features?.date_prefix_slugs === true;
+  // Date-prefixed filenames ("2026-06-24-my-post", "2026-06-24 My Post"):
+  //   - the date always fills a missing date_created (universal, below)
+  //   - url.date_prefix decides whether it stays in the URL: keep | strip (default)
+  //   - url.date_redirect (on by default) redirects the other form of the URL
+  const datePrefixSlugs = resolveDatePrefixMode(siteConfig.features) === "strip";
+  const dateRedirectsOn = siteConfig.features?.date_redirects !== false;
   // In status_field mode, draft files are excluded from publishing but their URLs
   // are stable and should resolve when referenced via wiki-links (e.g. card-preview).
   // In blocklist/allowlist modes, excluded files are private and must not be indexed.
@@ -292,12 +302,19 @@ export async function preprocessContent({
   // Step 6: Process each file
   console.log("\n--- Step 6: Processing markdown files ---");
 
+  // Every marble the engine draws, for the bake (scripts/bake-marbles.js), listed or not.
+  const marblePictures = [];
+  // Notes that are published, by name: "copy markdown" keeps links only to these.
+  const publishedSlugs = new Set(published.map((f) => path.basename(f.relativePath, ".md").toLowerCase()));
   for (const file of published) {
     console.log(`\n[process] ${file.relativePath}`);
 
     // Read file content
     const rawContent = await fs.readFile(file.path, "utf-8");
-    const { data: frontmatter, content: body } = matter(rawContent);
+    const { data: authoredFrontmatter, content: body } = matter(rawContent);
+    // Names only the haus may write (opened, fetched, date_postmarked, mark_*) never come from a note.
+    const { frontmatter, dropped: stampedKeys } = dropHausStampedKeys(authoredFrontmatter);
+    if (stampedKeys.length) console.warn(`[process] ignored haus-only keys: ${stampedKeys.join(", ")}`);
 
     // Process content through each resolver
     let processedContent = body;
@@ -365,7 +382,13 @@ export async function preprocessContent({
     // bloobShape   = explicitly declared shape (drives body rendering + settings extraction)
     // effectiveShape = bloobShape ?? site default (drives layout selection only)
     const bloobShape = frontmatter["bloob-shape"] || null;
-    const effectiveShape = bloobShape || siteConfig.default_shape || null;
+    const effectiveShape = pageShape({
+      bloobShape,
+      defaultShape: siteConfig.default_shape,
+      relativePath: file.relativePath,
+      objects: themeHasObjects,
+      templateShapes,
+    });
     let shapeSettings = {};
     if (bloobShape) {
       const extracted = extractSettingsBlock(processedContent);
@@ -396,7 +419,11 @@ export async function preprocessContent({
     //   b) Layout shape — shape has no renderFilescope (or no index.js at all).
     //      Treated as a layout reference: layouts/[name].njk wraps the page as chrome.
     let bloobShapeLayout = null;
-    if (effectiveShape) {
+    if (effectiveShape && templateShapes.has(effectiveShape)) {
+      bloobShapeLayout = templateShapeLayout(templateShapes.get(effectiveShape), { objects: themeHasObjects });
+      if (bloobShapeLayout) console.log(`[shape] "${effectiveShape}" is drawn by the engine → ${bloobShapeLayout}`);
+      else if (bloobShape) console.warn(`[shape] bloob-shape: "${effectiveShape}" needs a theme with objects — falling back to page.njk`);
+    } else if (effectiveShape) {
       const shapePath = path.join(ROOT_DIR, "lib/visualizers", effectiveShape, "index.js");
       if (await fs.pathExists(shapePath)) {
         try {
@@ -405,7 +432,9 @@ export async function preprocessContent({
             if (bloobShape) {
               // Only render body for explicitly declared shapes
               console.log(`[shape] Rendering file-scope shape: ${effectiveShape}`);
-              processedContent = await mod.renderFilescope(shapeSettings, processedContent);
+              // The frontmatter rides along as a third argument for a shape that draws from it (the
+              // letter's envelope); shapes that take two arguments are unaffected.
+              processedContent = await mod.renderFilescope(shapeSettings, processedContent, { frontmatter });
             }
             // Default shape with renderFilescope: layout is handled via shapeManifestLayout below
           } else {
@@ -500,9 +529,15 @@ export async function preprocessContent({
       slug: pageInfo?.slug,
       ...(pageInfo?.slug && { slug_spaced: pageInfo.slug.replace(/-/g, " ") }),
       tags: pageTags,
+      // The frontmatter's own tags (no inline #tags): the foot of the page shows these when the
+      // site links inline tags in place (features.inline_tag_links).
+      yaml_tags: yamlTags(frontmatter),
       ...(bloobObject && { bloob_object: bloobObject }),
       ...(resolvedRedirect && { redirect: resolvedRedirect }),
       ...(isUnlisted && { _bloob_unlisted: true }),
+      // The title is a name made from the filename, not one the writer gave (the note then opens
+      // without a heading; the tab, search and rooms still use the name).
+      ...(pageInfo?.titleFromFilename && !frontmatter.title && { title_from_filename: true }),
       // Expose :::settings block values to layout templates (e.g. share_bar toggle in article shape)
       ...(bloobShape && Object.keys(shapeSettings).length > 0 && { shape_settings: shapeSettings }),
     };
@@ -592,6 +627,8 @@ export async function preprocessContent({
       // encodeURIComponent the filename so URLs are valid (spaces → %20, @ → %40, etc.)
       // The OG generator writes files with the same encoding so names match on disk.
       outputFrontmatter.image = `/og/${encodeURIComponent(imgBase)}-og.${ogExt}`;
+      // Taken from the body, so it is inside data: a locked or sealed note may not show it outside.
+      outputFrontmatter.image_source = "body";
       // Also store image on the graph node for hover previews
       if (pageInfo && perPageLinks[pageInfo.url]) {
         perPageLinks[pageInfo.url].image = outputFrontmatter.image;
@@ -727,25 +764,23 @@ export async function preprocessContent({
       outputFrontmatter.title_md = pageInfo.title_md;
     }
 
-    // Jekyll-style date prefix handling for a leading YYYY-MM-DD- on the filename.
-    // Two opt-in behaviors, both keyed off the date prefix:
+    // Date prefix on the filename (YYYY-MM-DD- or "YYYY-MM-DD ").
     const { date: filenameDate } = stripDatePrefix(path.basename(file.relativePath, ".md"));
 
-    //   date_from_filename: supply date_created when frontmatter omits one
-    //   (frontmatter always wins — this only fills a missing value).
-    if (dateFromFilename && filenameDate && outputFrontmatter.date_created == null) {
+    //   The filename date supplies date_created when frontmatter omits one —
+    //   universal Bloob Haus behavior (frontmatter always wins).
+    if (filenameDate && outputFrontmatter.date_created == null) {
       outputFrontmatter.date_created = filenameDate;
     }
 
     //   URL control: Eleventy NATIVELY strips a leading YYYY-MM-DD- from the
-    //   fileSlug/filePathStem (it treats the date as the page date), so by default
-    //   the date is dropped from the URL no matter what. To make that a real,
-    //   two-way setting we pin an explicit permalink to the index's computed URL
-    //   (which already honors date_prefix_slugs): off → keep the date in the URL,
-    //   on → strip it. Only for date-prefixed, non-index files on opt-in sites, so
-    //   default sites keep Eleventy's native behavior. This also keeps the served
-    //   URL identical to the one internal links resolve to (pageInfo.url).
-    if (filenameDate && (dateFromFilename || datePrefixSlugs)
+    //   fileSlug/filePathStem (it treats the date as the page date), so left alone
+    //   the date is dropped from the URL no matter what. We pin an explicit
+    //   permalink to the index's computed URL (which honors url.date_prefix:
+    //   keep/strip), so the setting really decides and the served URL is the
+    //   same one internal links resolve to (pageInfo.url). In strip mode this is
+    //   the URL Eleventy would have produced anyway.
+    if (filenameDate
         && pageInfo?.url && outputFrontmatter.permalink == null) {
       outputFrontmatter.permalink = pageInfo.url;
     }
@@ -778,6 +813,51 @@ export async function preprocessContent({
         ...(dateMatch && { date: dateMatch[0] }),
         ...(cardTags.length && { tags: cardTags }),
       };
+      // Themes that draw objects get each page's kind and outside details in the catalog, so
+      // rooms can draw closed objects. Other themes' catalogs stay exactly as they were.
+      if (themeHasObjects && perPageLinks[pageInfo.url]) {
+        const fields = catalogFields({
+          effectiveShape,
+          frontmatter,
+          url: pageInfo.url,
+          fileName: path.basename(file.relativePath, ".md"),
+          excerpt,
+        });
+        Object.assign(perPageLinks[pageInfo.url], fields);
+      }
+    }
+
+    // Pictures a template shape names in its manifest ("images": ["front", "back"]) resolve to
+    // site addresses, like pictures in the body (next to the note first, then by name).
+    const shapeImages = bloobShapeLayout && templateShapes.get(effectiveShape)?.manifest?.images;
+    if (Array.isArray(shapeImages)) {
+      for (const key of shapeImages) {
+        if (!frontmatter[key]) continue;
+        const url = resolveAttachmentPath(String(frontmatter[key]), attachmentIndex, { sourceVaultPath: file.relativePath });
+        if (url) outputFrontmatter[key] = url;
+        else console.warn(`[shape] ${file.relativePath}: ${key}: "${frontmatter[key]}" was not found`);
+      }
+    }
+
+    // A marble drawn by the engine shows its baked picture and its color when closed, listed or
+    // not (an unlisted page is exactly the one shared by link); the bake reads this list.
+    if (themeHasObjects && pageInfo && bloobShapeLayout && effectiveShape === "marble") {
+      const outside = catalogFields({ effectiveShape, frontmatter, url: pageInfo.url, fileName: path.basename(file.relativePath, ".md") });
+      outputFrontmatter.closed_picture = outside.closedPicture;
+      outputFrontmatter.color = outside.color;
+      marblePictures.push({ id: pageInfo.url, image: outputFrontmatter.image, color: outside.color });
+    }
+
+    // An object that shares offers its note as markdown: written beside the page as source.md
+    // (src/_share/ is copied to the site as is, never read as a page).
+    if (themeHasObjects && pageInfo && bloobShapeLayout && templateShapes.get(effectiveShape)?.manifest?.shares) {
+      const sharePath = path.join(outputDir, "_share", pageInfo.url, "source.md");
+      await fs.outputFile(sharePath, cleanMarkdownForSharing(rawContent, {
+        publishedSlugs,
+        dates: { created: outputFrontmatter.date_created, updated: outputFrontmatter.date_updated },
+        siteUrl: siteConfig.site?.url,
+        resolveImage: (ref) => resolveAttachmentPath(ref, attachmentIndex, { sourceVaultPath: file.relativePath }),
+      }));
     }
 
     // A note that field links point at lists the pages pointing to it (opt-out per
@@ -844,6 +924,8 @@ export async function preprocessContent({
     `[attachments] Wrote attachmentIndex.json (${Object.keys(attachmentIndex.byBasename || {}).length} basenames)`,
   );
 
+  if (themeHasObjects) await fs.outputJson(path.join(tagIndexDir, "marblePictures.json"), marblePictures);
+
   // Card text for collection post cards (see pagePreviews above).
   const pagePreviewsPath = path.join(tagIndexDir, "pagePreviews.json");
   await fs.writeJson(pagePreviewsPath, pagePreviews, { spaces: 0 });
@@ -902,10 +984,35 @@ export async function preprocessContent({
 
   // Step 9: Copy attachments (vault structure preserved — files land at vault-relative paths)
   console.log("\n--- Step 9: Copying attachments ---");
+  // features.referenced_attachments_only: copy an attachment only when something being
+  // published names it — otherwise every image, PDF and video in the vault reaches the site,
+  // including ones only private notes use. Off by default (unchanged behavior).
+  let select = null;
+  if (siteConfig.features?.referenced_attachments_only) {
+    const publishedText = await glob("**/*.{md,json}", {
+      cwd: outputDir,
+      absolute: true,
+      ignore: [
+        "_data/attachmentIndex.json", // names every attachment in the vault
+        "assets/**",
+        "_includes/**",
+        "media/optimized/**",
+      ],
+    });
+    const vaultSettings = await glob("_bloob-*.md", { cwd: contentDir, absolute: true });
+    const parts = [JSON.stringify(siteConfig)];
+    for (const f of [...publishedText, ...vaultSettings]) parts.push(await fs.readFile(f, "utf-8"));
+    const corpus = parts.join("\n");
+    select = (files) =>
+      selectReferencedAttachments(files, corpus, {
+        readText: (f) => fs.readFileSync(path.join(contentDir, f), "utf-8"),
+      });
+  }
   const { copied } = await copyAttachments(
     contentDir,
     obsidianConfig.attachmentFolderPath,
     staticDir,
+    { select },
   );
   stats.attachmentsCopied = copied.length;
 
@@ -1062,7 +1169,17 @@ export async function preprocessContent({
   }
   console.log("========================================\n");
 
-  return { ...stats, brokenLinkDetails };
+  // Date redirects (url.date_redirect, on by default): the other form of every
+  // date-prefixed URL → the real one. Written to _redirects after Eleventy builds
+  // (build-site.js / dev-local.js --build), since Eleventy owns the output folder.
+  const dateRedirects = dateRedirectsOn
+    ? buildDateRedirects(fileIndex.pages, { published: new Set(published.map((f) => f.relativePath)) })
+    : [];
+  if (dateRedirects.length) {
+    console.log(`[date-redirects] ${dateRedirects.length} date-prefixed URL redirect(s) queued for _redirects`);
+  }
+
+  return { ...stats, brokenLinkDetails, dateRedirects };
 }
 
 // Run directly if this is the main module

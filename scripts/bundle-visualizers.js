@@ -135,6 +135,25 @@ for (const name of visualizerDirs) {
   manifest.push(entry);
 }
 
+// The engine's browser toolbox and shared CSS (lib/visualizers/_engine). Its underscore keeps it
+// out of the visualizer list above; themes with objects load these two files directly.
+const engineEntry = join(VISUALIZERS_DIR, "_engine", "toolbox.js");
+if (existsSync(engineEntry)) {
+  await build({
+    entryPoints: [engineEntry],
+    bundle: true,
+    outfile: join(JS_OUT_DIR, "..", "bloob-engine.js"),
+    format: "iife",
+    minify: process.env.NODE_ENV === "production",
+    sourcemap: process.env.NODE_ENV !== "production",
+  });
+  // The engine's CSS, then the one tool belt's look (belt.css), in one file.
+  writeFileSync(join(CSS_OUT_DIR, "..", "bloob-engine.css"),
+    readFileSync(join(VISUALIZERS_DIR, "_engine", "engine.css"), "utf-8") + "\n" +
+    readFileSync(join(VISUALIZERS_DIR, "_engine", "belt.css"), "utf-8"));
+  console.log("[bundle] engine: toolbox.js → assets/js/bloob-engine.js, engine.css + belt.css → assets/css/bloob-engine.css");
+}
+
 // Write manifest so Nunjucks templates can auto-include visualizer assets
 writeFileSync(DATA_OUT, JSON.stringify(manifest, null, 2));
 console.log(`[bundle] Wrote ${DATA_OUT} (${manifest.length} visualizer(s))`);

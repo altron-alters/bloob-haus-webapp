@@ -141,7 +141,8 @@ export async function buildFileIndex(publishedFiles, contentDir, options = {}) {
     // slug and filename-derived title use the clean name ("my-post"), not
     // "2026-06-24-my-post". The original filename is still indexed below so
     // wiki-links written against the on-disk name keep resolving.
-    const slugBase = useDatePrefix ? stripDatePrefix(filename).name : filename;
+    const { date: filenameDate, name: undatedName } = stripDatePrefix(filename);
+    const slugBase = useDatePrefix ? undatedName : filename;
 
     // Last-resort display title when a file has neither `title:` nor an H1.
     // Prettified from the ORIGINAL filename (not the slug) so acronyms survive on
@@ -152,6 +153,10 @@ export async function buildFileIndex(publishedFiles, contentDir, options = {}) {
       : smartTitleCase(slugBase);
     const title = extractTitle(frontmatter, body, titleFallback);
     const titleMd = extractTitleMd(frontmatter, body, titleFallback);
+    // Neither `title:` nor a heading: the title is only a name made from the filename. Pages still
+    // need a name (the tab, search, links, rooms), but a shape may choose not to show it as a
+    // heading the writer never wrote (the note does).
+    const titleFromFilename = !frontmatter.title && !/^#{1,2}\s+(.+)$/m.test(body);
 
     // Build URL with folder prefix if in a subfolder.
     // slugifyPath is the one canonical folder-path → URL-path derivation; the
@@ -180,15 +185,27 @@ export async function buildFileIndex(publishedFiles, contentDir, options = {}) {
       ? (hasFolder ? slugifiedFolder : "")
       : (hasFolder ? `${slugifiedFolder}/${slug}` : slug);
 
+    // The other form of a date-prefixed URL (undated when the date is kept, dated
+    // when it is stripped), so the build can redirect it to the real one.
+    const dateAliasUrl = filenameDate && !isIndex
+      ? (() => {
+          const aliasSlug = slugFn(useDatePrefix ? filename : undatedName);
+          const aliasUrl = hasFolder ? `/${slugifiedFolder}/${aliasSlug}/` : `/${aliasSlug}/`;
+          return aliasUrl !== url ? aliasUrl : undefined;
+        })()
+      : undefined;
+
     const pageInfo = {
       title,
       ...(titleMd ? { title_md: titleMd } : {}),
+      ...(titleFromFilename ? { titleFromFilename: true } : {}),
       slug,
       fullSlug,
       folder: hasFolder ? folderPath : null,
       path: file.path,
       relativePath: file.relativePath,
       url,
+      ...(dateAliasUrl ? { dateAliasUrl } : {}),
       frontmatter,
       rawBody: body,
     };

@@ -17,6 +17,82 @@
 
 ---
 
+## 2026-12-02 — Trinity pass: what moved out of the three docs, and the words dropped
+
+Source: the trinity review page (`docs/superpowers/specs/2026-12-01-trinity-review.html`), Leon's
+26 comments, applied in one pass (its D1). The three docs now say only what is true now (P3); the
+history below used to sit inside them.
+
+- **The precedent behind the standing invitation (2026-09-20).** All three docs specified
+  `renderClosed(envelope, state)` while their own rule said a closed state is drawn "from the
+  envelope alone". The code had followed the rule; the signature was the slip; the docs were
+  corrected. The second argument had carried door facts; they became envelope keys the post office
+  stamps onto the served copy.
+- **Foldable: why not a preprocessor (2026-10-26).** The plan (`docs/implementation-plans/2026-05-31
+  Foldable Shape Implementation Plan.md`) was a sugar-to-primitive preprocessor that rewrites
+  `## > Heading` sections into `:::foldable` blocks before markdown-it runs. It collides with the
+  container machinery: markdown-it-container closes a block at the first bare `:::`, so a fold
+  holding a `:::collection` (Leon's homepage does exactly this) or another fold would be cut short,
+  and `inject-container-raw.js` counts a longer `::::` closer as an opener. Hence the token-stream
+  plugin.
+- **Convention 4 amended (2026-08-15).** Builders once emitted literal spaces, which built correctly
+  but looked broken in the vault. The original rule reasoned only about storage and carried the same
+  form over to writing without arguing for it.
+- **Old question 5 (closed state).** It said the wikilink pill was the only closed state and
+  proposed a "TBD" section in `schema.md`. The letter (2026-09-18) made `renderClosed` a contract
+  function and the template shapes (2026-11-02) added `closed.html`; question 5 now lists the three
+  ways.
+- **Rung names (2026-11-23).** A template folder used to be called a "rung-0 shape". Rung 0 is now
+  the one-page visualizer; a template folder is rung 1, or rung 2 with a `closed.html`.
+- **Words dropped, decisions kept (K2, K3).** "Flows and stocks" became sent things and kept things:
+  a sent thing never changes and keeps the look it was sent with; a kept thing can change and follows
+  the newest version of its visualizer. "Leaf" and "container" stopped being defined kinds (Leon: we
+  are defining too much); one plain question replaces them, does this thing hold other things? The
+  leaf rule "no meaningful closed state" was wrong anyway: the note's scroll, the letter's envelope.
+- **Lock and seal (K1, Leon 2026-10-25).** Lock = encrypted; seal = the one-time first opening. The
+  docs changed words only; code keeps the `sealed-*` keys and the manifest's `sealable`.
+- **"Lens" meant three things (L1, L2).** shapes.md's override policy ("transformation lens"),
+  making-visualizers' visualizer that reads many notes ("a container that draws everything it
+  holds"), and Leon's drawing of 2026-12-01 (every visualizer). Only the last stays, as a way of
+  speaking: a lens that runs both ways.
+- **Magic machines left the trinity (S10).** They are Leon's small apps, unrelated to visualizers.
+- **Q1 decided the same day (Leon):** the site-builder mechanics left the trinity for
+  `site-builder-visualizers.md`, from `visualizers.md` *and* `shapes.md`, because visualizers already
+  ship without the site builder (the compass). The trinity holds only what is true in every host.
+- **Same night, two more (Leon):** *everything has a shape* (core rule 3 rewritten in all three docs:
+  an outside from rung 0, more than text; "rung 2" dropped) and *one guide, one root*
+  (`making-visualizers.md` is now the guide bloob.haus serves to every AI; the 2026-11-02 served
+  file is merged in and deleted). What the old file had that the repo guide lacked: `bloob-shape:`
+  naming, the theme owns the background, "appear whole", "opening is one number", accessibility and
+  no remote fetches, what to hand over. What it had wrong: "nothing important may depend on
+  JavaScript", which every one-page visualizer breaks. `tests/docs/trinity-core.test.js` now holds
+  the block and the guide's rules together.
+- **Still open:** Q3 (naming the call metaphors in the repo); the call candidates wait for something
+  built (P2).
+
+## 2026-11-14 — The docs loop starts: build from the public guide, correct, distill
+
+Source: cloud session (Leon + Claude) after the "Our Word Map" mockup was built with no markdown
+behind it. Leon: "when we build new visualizers, we want to refine the existing ways in which public
+info on how to build visualizers is improved".
+
+- **Contract gap: "note first" was nowhere in one place.** The rule existed in pieces (ontology: the
+  file is the object; visualizers.md: pure renderer) but no doc said "design the note before the
+  drawing", so a mockup could be built with no note at all. Now must #1 in `making-visualizers.md`.
+- **Two tiers, written apart.** Musts (the hard boundary: note is the only truth, pure parse/render,
+  works without script, closed view from the outside, builder round-trips, tokens, client-side only
+  for strangers) vs. shoulds (`writing-notes-for-shapes.md`, `ui-principles.md`). Leon: diverging ways
+  of building are fine "as long as it uses the hard-boundary architecture".
+- **Rejected: writing the authoring guide from imagination.** This log said to wait for garden. The
+  loop replaces the wait: a fresh agent with only the public bundle builds, Leon corrects, each
+  correction is sorted (gap / wrong / missed / taste), the same brief re-runs as the check.
+- **Load-bearing (new should, recommendation 6):** a builder writes the same short form a person
+  would; a tie written on both words would make a person delete it twice.
+- **Forward hinge:** the word map's note (`docs/superpowers/specs/2026-11-14-word-map-note.md`) is
+  round one's answer key: headings for groups, `+`/`-` sizes, nested `name: value` lines where any
+  name but `note` is a relationship, optional `@x,y`, outline computed from members, mermaid as a
+  second way in.
+
 ## 2026-09-18 — Letter: sealing forces the closed state, and two axes got untangled
 
 Source: a design conversation (Leon + Claude) in `bloob-haus-cloud` about Briefgeheimnis for the post

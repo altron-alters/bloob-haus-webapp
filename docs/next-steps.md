@@ -9,7 +9,7 @@ Everything else is reference you consult on demand: `docs/CHANGELOG.md` for hist
 `docs/TECH-DEBT.md` when choosing what to work on, `docs/implementation-plans/ROADMAP.md` for the
 long arc.
 
-**Last updated:** 2026-11-15 (S75)
+**Last updated:** 2026-12-08 (S75)
 
 ---
 
@@ -18,7 +18,7 @@ long arc.
 **From the AE fork (S72-S73).**
 - **Sync the fork with upstream** (`git merge upstream/main`): 85 commits and 8 conflicts as of 2026-11-04 (CHANGELOG S73). The real decision is search: upstream's redesign has its own tag results, the fork has the UI session's tag cards. Do it with Leon present; check `.github/workflows/deploy-alter-engineers.yml` survives.
 - **Upstream PR #10** (unknown status hidden), **PR #11** (`carousel` + `award-badge`) and **PR #15** (`favicon.ico`) open on LSanten/bloob-haus-webapp. The AE GitHub account can't push to upstream directly; shared work goes up as PRs from `altron-alters` branches.
-- **`award-badge` card hook** (TECH-DEBT #51): cards are matched by class name; replace with a shared card attribute when collection/card-preview are next touched.
+- **`award-badge` card hook** (TECH-DEBT #52): cards are matched by class name; replace with a shared card attribute when collection/card-preview are next touched.
 - **Upstream PR for the shared half of `ui-fixes`** (field links, search count + tag cards, tags pages, index frame): not opened, waiting on Leon's go. Fold into the sync decision above.
 - PRs #5-#7 merged: add `unlisted_folders: []` and the `structured-data` section to each vault's `_bloob-settings.md` (copy-in text in PRs #6, #7) and the handwritten "All Possible Settings" tables; issue #8: check leons/melt for `visibility: unlisted` pages that were in `graph.json`.
 - AE go-live status: `C:/ae-dev/docs/next-steps.md` (outside this repo). **alterengineers.com is live on this builder since 2026-11-14**; the remaining WordPress exit (domain transfer, cancel plan) is in the AE vault note "How the website works".
@@ -69,6 +69,7 @@ Two things it left open:
 ## What's Done
 
 - **alterengineers.com live on bloob haus; shared `favicon.ico`** (2026-11-14/15, S75). AE hosting moved to an AE-owned Cloudflare account, DNS moved off WordPress.com with email intact, the website switched to the Pages project. Every theme now also gets a `favicon.ico` (PNG-in-ICO, no new dependency). Suite 1275 → **1292**. See CHANGELOG S75.
+- **Dated filenames keep their date when asked; the other link forwards** (2026-11-10, S75). A space after the date wasn't recognised, so Eleventy silently dropped it on `date_prefix: keep` vaults. Now: filename date → `date_created` everywhere, `none` = `strip`, new `url.date_redirect` (default on). All three of Leon's vaults on `keep`. Plugin 1.3.1 matches; `scripts/check-plugin-sync.js` checks the two stay aligned. New debt #50 (deploy race). See CHANGELOG S75 + DECISIONS 2026-11-10.
 
 - **Percent-encoding fixed end to end: transclusions, the scene-nav builder round-trip, and a build-killing crash** (2026-08-15, S71). Markdown-style embeds with a space in the filename (`![x](A%20B.md)`) silently produced a "Could not embed" placeholder — the target was never decoded before the file-index lookup — while the wiki form worked; fixing it *inside* the transclusion handler also made **nested** markdown-style embeds work for the first time and taught it `#heading` specifiers. The scene-nav builder's "Copy ::: block" emitted literal spaces, so a pasted block showed broken links in Obsidian; refs are now emitted percent-encoded, and `goto:` keeps its verbatim guarantee **except** for spaces in a markdown-link target — **wiki-links are never re-encoded**, since spaces are legal in Obsidian's own syntax. That contradicted `shapes.md` convention #4, which conflated a decoded *model* (correct) with literal-space *emission* (never argued for); amended, with the requirement baked into the canonical `schema.md` Builder template. Separately, a literal `%` in **any** filename (`50% off flyer.png`) threw `URIError` and killed the whole build from 13 unguarded `decodeURIComponent` sites across 10 files — all now route through `scripts/utils/safe-decode.js`. Suite 851 → **909**; melt's rendered output byte-identical throughout. Garden's attribute tokenizer gained quote awareness in the same session, which also fixed a **lossy round-trip in garden's own serializer** (`bg:"my backdrop.png"` read back as `"my`); `safeDecode`/`encodeRef` now live in `lib/visualizers/_utils/ref-encoding.js`, shared by scene-nav and garden — and `_utils/` is now a **documented pattern** (`visualizers.md` → "Shared helpers"), with the underscore convention actually enforced by the bundler. New debt #48 (`ken-burns-zoom` has no manifest, so it always loads). See CHANGELOG S71 + DECISIONS 2026-08-15.
 
@@ -89,8 +90,10 @@ Two things it left open:
   [`docs/superpowers/specs/2026-08-16-letter-decisions-WIP-nothing-decided.md`](superpowers/specs/2026-08-16-letter-decisions-WIP-nothing-decided.md)
   A thinking document, not a spec: **56 items · 24 carry a suggested direction · 0 actually decided.**
   Four groups — the world Whitney draws (`W`), the flows a person moves through (`F`), the technical
-  spine (`S`), and what stays open on purpose (`Q`). Nothing is built: no `letter` shape exists, and
-  none of it is on the roadmap. **Listed here so it's findable, not because it's active.**
+  spine (`S`), and what stays open on purpose (`Q`). *(Stale since 2026-09-20: the `letter` shape was
+  built in the post office, and since 2026-11-16 its drawing code lives here in
+  `lib/visualizers/letter/`; see its row in `architecture/shapes.md`. The inventory below predates
+  both.)* None of the inventory is on the roadmap. **Listed here so it's findable, not because it's active.**
   Two items connect to work already in this file: `S-07` (engine extraction / container shapes) is the
   same thing as the composite-shapes item above, and `S-04` (does the recipient need an account?) is the
   fork that decides how much of the Phase-3 backend the letter actually needs.

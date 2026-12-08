@@ -17,9 +17,16 @@ This file is read automatically by Claude Code at session start. It contains dev
 
    | File | Owns | Read it for |
    |---|---|---|
-   | `ontology.md` | **What a shape *is*** — the concept | The two states, closed-state purpose, placement-as-backlink, the context stack, metabolism, graceful degradation |
-   | `shapes.md` | **The shape *contract*** — rules every shape obeys | Container-contents policy (override/preserve), layout selection order, `default_shape`, unknown-shape fallback, `shape_settings`, identity resolution, authoring conventions, current shape status |
-   | `visualizers.md` | **How a shape *renders*** — the machinery | Pure-renderer standard, the four files, three hosts, activation methods, `data-vis-raw`, `browser.js` ownership, per-page asset loading + `detect` |
+   | `ontology.md` | **What a shape *is*** — the concept | The core rules (top of all three), the two states, placement-as-backlink, the context stack, metabolism, graceful degradation, sent and kept things, the lens that runs both ways |
+   | `shapes.md` | **The shape *contract*** — rules every shape obeys | Container-contents policy (override/preserve), what a room allows, editing together, locking, template shapes, authoring conventions, current shape status |
+   | `visualizers.md` | **How a shape is *drawn*** — in any host | Pure-renderer standard, the four files, the hosts, one home for drawing code, appear whole, the engine, tokens, `schema.md` |
+
+   The trinity holds only what is true for every visualizer, including ones that ship without this
+   repo's site builder (the compass). **When shape work touches the site builder**, also read
+   **`docs/architecture/site-builder-visualizers.md`**: activation methods, `data-vis-raw`, layout
+   selection order (and the `index.md` → `base.njk` exception), `default_shape`, unknown-shape fallback,
+   `shape_settings`, identity resolution, comments, per-page asset loading + `detect` (moved there
+   2026-12-02).
 
    **"Shape work" means any of:** `lib/visualizers/**` · a `layout.njk` or `manifest.json` · `bloob-shape:` /
    `default_shape` / layout-selection logic in `scripts/preprocess-content.js` · a theme's `page.njk`/`article.njk`/
@@ -27,7 +34,7 @@ This file is read automatically by Claude Code at session start. It contains dev
 
    **This rule exists because it was violated on 2026-07-27.** Two core shapes (`collection`, `article`) were
    reworked after reading *only* `visualizers.md`. Consequences: the `page`-shaped folder-index bug was
-   misdiagnosed for far longer than needed even though `shapes.md` documents the exact layout-selection
+   misdiagnosed for far longer than needed even though the docs spelled out the exact layout-selection
    order and the `index.md` → `base.njk` exception; and a nested-shape styling collision shipped that
    `shapes.md`'s container-contents section would have prompted a check for. **Read all three first —
    it is minutes, and it is cheaper than the rework.**
@@ -48,6 +55,34 @@ The session checklists below are a reminder for the END of the session.
 
 ## Sibling Repo: Planning Vault
 The product vision, values, room concepts, and engineering reports live in a separate Obsidian vault at `../bloobhaus-notes/` (see its `CLAUDE.md`). If you need context on *why* things are designed a certain way, check there. This repo is the source of truth for *how* — technical architecture, build pipeline, and implementation plans.
+
+## Keep the Obsidian Plugin in Sync
+The Obsidian plugin (`../bloob-haus-obsidian-plugin`, `LSanten/bloob-haus-obsidian-plugin`) re-implements
+parts of this builder so it can act inside a vault with no build: **"Copy link"** computes a note's public
+URL, and it writes the frontmatter conventions the builder reads. **Any change here to one of these must be
+mirrored in the plugin in the same piece of work** — otherwise copied links 404 or the plugin writes what the
+builder no longer reads:
+
+| Builder (this repo) | Plugin mirror |
+|---|---|
+| `scripts/utils/slug-strategy.js` (slug functions) | `modules/bloob-url-core.ts` (`slugifyLower` / `slugifyPreserve`) |
+| `scripts/utils/date-prefix.js` (date regex, keep/strip/none) | `modules/bloob-url-core.ts` (`stripDatePrefix`, `buildUrlPath`) |
+| `scripts/utils/file-index-builder.js` (URL derivation, folder indexes) | `modules/bloob-url-core.ts` (`buildUrlPath`) |
+| `scripts/utils/bloob-settings-reader.js` (`url:` block, legacy keys) | `modules/bloob-url-core.ts` (`parseUrlSettings`) |
+| frontmatter conventions (`date_created`, `date_updated`, `bloob-shape`, `tags`) | `modules/frontmatter.ts`, the plugin's CLAUDE.md "Conventions" |
+
+**Check it:** `node scripts/check-plugin-sync.js` runs a grid of tricky filenames × every `url.case` /
+`url.date_prefix` through both and must report 0 mismatches. Then cut a plugin release (its CLAUDE.md has the
+checklist). Spec for URLs: `docs/architecture/urls-and-ids.md`. This rule exists because the date-prefix logic
+drifted (2026-11-10): the builder and the plugin disagreed about `date_prefix: none` and about a space after
+the date.
+
+## Drawing code is copied into the post office
+This repo is the one home of all drawing code (decided 2026-11-16, `../bloob-haus-cloud/docs/DECISIONS.md`).
+The post office's deploy copies a shape's pure files in as they are; `lib/visualizers/letter/`
+(`renderer.js`, `paper.js`, `styles.css`) is the first. Keep those files free of imports from this repo
+and typed with JSDoc, and put anything only this repo needs in the shape's `index.js`. Details:
+`docs/architecture/visualizers.md` → "One home for drawing code".
 
 ## Cross-Platform Compatibility (Mac + Windows)
 All scripts and `package.json` commands must work on both Mac/Linux and Windows. Key rules:

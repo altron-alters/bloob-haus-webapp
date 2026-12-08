@@ -6,6 +6,73 @@ Development session history and completed work.
 
 ## Session Log
 
+### Session 77 — November 16, 2026: the letter moves in (branch `letter-visualizer`, not merged)
+**Worked on:** H1 of "one home for drawing code" (cloud `docs/DECISIONS.md`, 2026-11-16): the letter's pure drawing code now lives in `lib/visualizers/letter/`.
+
+- **`renderer.js`**: the cloud's `app/src/shapes/letter/closed.ts` with its types as JSDoc. Checked against the original over 241 renders (closed, tearing, back, the preview SVG, stamp, paper): identical output. Passes the cloud's TypeScript in strict mode as a `.js` file.
+- **`paper.js`**: the open sheet and the letter's markdown rules (the cloud's `note/render.ts` and `NoteShape.tsx` markup). **`styles.css`**: the cloud's `letter.css`; one fallback changed (`--bh-sheet-words` 62% to 84%, the value the post office sets).
+- **In the catalog**: `bloob.haus/visualizers/letter` once merged. Starter note, AI card, Objects shelf. The editor draws it through a new optional `renderNote` export.
+- **The paper in a torn-open envelope** (Leon's feedback, same day): optional `inside` input; the letter's beginning on the part of the paper that sticks out (a teaser; blank inside the envelope, never across the envelope's own words), the paper folded to fit. Measured in Chromium: a long letter's paper ends 3cqi above the envelope's bottom, a short one stays short, the words end 4.2cqi below the envelope's top (above the torn edge), the small sheet's type is the open sheet's at 0.9998 of its scale.
+- **A letter on a haus**: a vault note with `bloob-shape: letter` builds as the envelope above its open paper (`renderFilescope` gets the frontmatter as a third argument). Fixed envelope keys, `envelope_note`, typed line breaks, no postmark, "written … · updated …" on the paper, paper and ink from the theme's tokens (checked day and night). Built on a copy of the leons vault with a fixture letter: `letter.css` loads on that page only; `audit-visualizer-detection.js` reports 19/19 signatures safe over 1139 pages.
+- **`state: sealed | opened | unfolded`**: a vault letter can start shut. `browser.js` folds the unfolded HTML on load, three taps tear a sealed one (keyboard too), one tap opens an opened one, the browser remembers. Driven in Chromium on the built leons site at desktop and phone width, all three states: no page errors, no sideways scroll.
+- The editor's flat frontmatter reader now reads a block of text and a list under a key.
+- **Not done:** the post office still uses its own copy (cloud H2/H3).
+- Suite: **1643** passing (77 new, 13 of them driven in Chromium).
+
+### Session 76 — November 14, 2026: website feedback from the tool belt (leons)
+**Worked on:** eight reports Leon left on leons.bloob.haus through the feedback note (PR "Website feedback 2026-11-14"). Each was reproduced on a local marbles build with Playwright before fixing.
+
+- **Search subtitles read as plain text** (f75b558a): the pagefind subtitle meta and the engine's outside blanks used the raw markdown `##` subtitle, so `A [Redwood Energy](https://...) Project` showed its link syntax in search, on the closed marble and on the share card. New `mdplain` filter in every theme; the engine gets plain words through `objectData()` (`scripts/utils/template-shapes.js`).
+- **A note without a title of its own opens without a heading** (262f9de3): the file index marks a filename-made name (`title_from_filename`), the engine gained a `{{ heading }}` blank (empty then), and the note's `<h1>` uses it. The name stays for the tab, rooms, the share card and search (a pagefind title meta). 39 notes on leons change (32 listed); marbles and pages keep their heading.
+- **The `>` heading on the Aden note** (47f88760): not reproduced. The heading Leon pointed at (`### dpdp: Just for memories...`) has no `>` in the vault, nor anywhere in its history; the one that has it (`### > Here is the set list in plain text`) renders folded, in Chromium and WebKit. No code change.
+- **Every image opens in the viewer** (82c8adc1): the shared PhotoSwipe viewer bound only to `<article>`, and a note has none, so its images went to their file. It now binds to `<main>`; peeks keep their own handler (S74).
+- **POUCH-AIR-QUALITY's cards** (30696131): the peek eye was added after each collection card link, became a grid item, and turned the card grid into a checkerboard. Eyes now go only beside links displayed inline.
+- **Comments sit on the sheet** (d0ed84d9, d598fddf): FastComments styles its iframe `color-scheme: normal !important`; on a dark-scheme page (night, or a dark phone with the page in day) browsers paint a white backdrop behind it. `themes/_base/assets/js/comments-on-sheet.js` marks the frame light and keeps `hasDarkBackground` in step with day and night via `instance.update()`.
+- **Inline tags are links** (59526537): `scripts/utils/inline-tags.js` turns each `#tag` in the text into a link to its tag page, in place (opt-in `features.inline_tag_links`, on for marbles); the bloob-haus-26 foot then lists frontmatter tags only.
+- **Peeks are fast** (1a42c9e2): a peek from the homepage room took 4.07 s to open (4.5 to 4.9 s on 4G) because the marble waited for `marble.js`, which the homepage never loads, and sat out the 3 s appear-whole fallback. In a peek the baked look now counts as whole: visible at 0.3 s, open at 1.07 s (0.8 to 1.2 s and 1.6 to 1.9 s on 4G), 0.9 s of which is the opening itself.
+- Suite 1437 → **1466**. Before/after HTML of all 1133 marbles pages compared: every difference is one of the above (plus scene-nav's random id). melt and buffbaby build; melt's photo grid and about page open the viewer.
+- **Not done / for Leon:** FastComments' own "Submit Reply" and "I have an account" buttons stay light pills at night (its `customCSS` option could restyle them); AE's own `scripts.njk` still binds its viewer to `<article>` (AE fork, not on this machine).
+### Session 76 — November 14, 2026: a license, and what AIs may do
+**Worked on:** two settings from Leon's feedback on leons.bloob.haus (reports 78eec483, a06cf947, c695e9bb). Branch `settings-license-ai`.
+
+- **`license:`** (new, SET8): site-wide in `_bloob-settings.md` / `site.license` in `sites/*.yaml`, per note in frontmatter (`none` takes it away). The usual Creative Commons spellings and CC0 map to the deed URL (`scripts/utils/license.js`); anything else shows as written with a build warning. People get one quiet foot line ("Shared under CC BY-NC-SA 4.0", `_base/partials/license-line.njk`, in the bloob-haus-26, marbles-pouch, melt and warm-kitchen footers); machines get `<link rel="license">` (`seo-meta.njk`) and `license` in the page's JSON-LD.
+- **One JSON-LD block per page**: the `structured-data` fence left `site.snippets.head` for `_base/partials/structured-data.njk`, which merges it with the page's license into one `@graph` (`scripts/utils/structured-data.js`).
+- **The old license**: the Wayback copies of leonsanten.info/marbles pages carry `<meta name="license">`, JSON-LD and the footer "License for all original work: CC BY-NC-SA 4.0". Set on leons (one line in the vault's `_bloob-settings.md`). The bloob-haus-26 / marbles-pouch footers no longer print that license on their own when `footer_text` is empty.
+- **`ai:`** (SET7): `ai: read_links:yes, search:yes, train:no` or the nested form; defaults read_links yes, search yes, train no. Every site now gets a `robots.txt`, one group per switch (`scripts/utils/ai-access.js`, `themes/_base/pages/robots.njk`). The agent list is one data file, `scripts/utils/ai-agents.yaml`, each entry checked against its company's docs (Meta, Amazon, Exa, ElevenLabs, Reflection AI, Mistral, DuckDuckGo added; Bytespider from reporting, ByteDance publishes nothing). `facebookexternalhit` is never blocked (link previews).
+- **The broken one-line `ai:` is repaired** instead of failing the whole settings file. Found on the way: gray-matter caches a file before parsing it, so a second read of a broken file returned `{}` silently; `parseSettingsText` now bypasses the cache. A broken settings file still drops every setting, the blocklist tag included: new debt #51.
+- Checked by a full marbles build from a copy of the vault with three notes overridden (CC0, "All rights reserved", none). Suite: **1535** passing.
+
+### Session 75 — November 10, 2026: dated filenames keep their date in the URL
+**Worked on:** `2026-11-07 Aden Bday Dolores Park Set` (marbles) was served without its date although the vault says `url.date_prefix: keep`, while the plugin's copied link had it.
+
+- **Bug:** `stripDatePrefix` only knew a hyphen after the date. Obsidian-style names (`2026-11-07 My Note`) were missed, so no permalink was pinned and Eleventy silently stripped the date. Now a hyphen or spaces both count (`scripts/utils/date-prefix.js`). Three live marbles pages move to their dated URL.
+- **The filename date fills a missing `date_created` on every site** (was opt-in). Frontmatter still wins.
+- **`url.date_prefix: none` = `strip`**, which is what Eleventy always did with it. Strip is also the default. Every dated file now gets a pinned permalink, so internal links on `none`/default sites point at the URL actually served (they used to point at the dated one).
+- **New `url.date_redirect`** (default on): the other form of every dated URL gets a 301 in Cloudflare's `_redirects` (`scripts/utils/date-redirects.js`; build-site step 7.2 and `dev-local --build`). Covers the three moved marbles pages and the two moved buffbaby recipes.
+- **Vaults:** buffbaby and melt set to `date_prefix: keep` (Leon's preference); `date_redirect: true` written out in all three; settings tables updated.
+- **Plugin** (`bloob-haus-obsidian-plugin`, uncommitted): same date regex, `none` strips like `strip`. 61 tests pass.
+- Checked by full local builds: marbles (7 redirects, broken links unchanged at 21), buffbaby (2 redirects, 0 broken), melt (no dated notes, no `_redirects`). Suite 1419 → **1437**.
+- **Plugin 1.3.1 released**; new CLAUDE.md rule "Keep the Obsidian Plugin in Sync" with `scripts/check-plugin-sync.js` (builder vs plugin URLs on a filename grid: 112 compared, 0 mismatches).
+- **Deployed** webapp + all three vaults. A marbles vault-triggered deploy (old code) finished after the webapp one and overwrote it; re-ran the webapp deploy (new debt #50). Live: the dated Aden link answers 200, the undated one 301s to it.
+
+### Session 74 — November 4, 2026: website feedback from the post office inbox
+**Worked on:** three reports sent from leons.bloob.haus's tool belt (PR #12).
+
+- **Peek images get bigger in place** (`lib/visualizers/_engine/peek.js`): PhotoSwipe only bound the galleries present at start, so an image in a peek opened its bare file. The peek now hands its gallery to `window.bloobOpenLightbox`; Esc closes the picture first, then the peek.
+- **Copied markdown carries its dates and real picture links** (`scripts/utils/share-markdown.js`): `date_created` / `date_updated` as the page shows them, and pictures resolved to `https://<site>/media/...` (they were relative and broke outside the site).
+- **The graph is drawn like Obsidian's** (`lib/visualizers/graph/`): ported from Quartz's open graph (MIT): d3-force for physics, PixiJS for drawing, both from jsDelivr, loaded only when a graph nears the screen. Grey nodes sized by links, the current page in the accent, labels for it and its neighbours at rest and the rest fading in with zoom, hover lights one neighbourhood, a gentle centre pull rings unlinked pages. Numbers in `look.js` (pure, tested). Still not on the pure-renderer standard (TECH-DEBT #40); that conversion was left for its own session.
+- Suite 1409 → **1417**. Checked in Chromium on the live site with the new bundles swapped in, then on the PR preview.
+
+### Session 73 — November 2, 2026: the base haus goes live
+**Worked on:** the plan `docs/superpowers/plans/2026-11-02-base-haus-first-build.md` (spec `docs/superpowers/specs/2026-11-02-base-haus-design.md`), run natively with one final reviewer; ledger in the worktree's `.superpowers/sdd/`. Suite 1173 → **1358 tests**.
+
+- **The engine** (`lib/visualizers/_engine/`): pure `renderObject` / `fillTemplate` / `deriveBlanks` / `renderRoom`, and a browser toolbox (opening on `--open`, remember, arrival, light, share row, peek, tool belt, feedback, floating rooms). Published at `bloob.haus/visualizers/engine/<version>/` and `/stable/`.
+- **Template shapes note and marble**: the note unrolls; the marble's glass is pure math, baked at build (512 px plus room and icon sizes, `scripts/bake-marbles.js`) and drawn live, with Leon's marble picture burnt in.
+- **Theme `bloob-haus-26`** (gated by `objects: true`, so other sites are unchanged): dawn/dusk world, dots that clear near the cursor, day/night following the system or the visitor's choice, rooms for folders and tags, a `/tags/` index, a glowing house on the homepage and in the footer.
+- **Visitor's tool belt**: peek first, peek eyes, day/night, and a note to the maker that can point at something on the page (posts to the post office feedback pile, app:35).
+- **Collections** gain `display: objects` (closed objects; a click peeks).
+- **Merged outside PRs** #4 (escaped `:::` sections, ported to `markdown-setup.js`), #5 (SEO head), #6 (structured data), #7 (`unlisted_folders`, fixes the `graph.json` unlisted leak #8).
+- **leons.bloob.haus switched** to `bloob-haus-26` (vault `_bloob-settings.md`; rollback is that one line). melt and buffbaby compared before and after: identical. The homepage shows the selected marbles closed; 86 sketchy marbles became notes.
 ### Session 76 — November 23, 2026 (from the AE fork)
 **Worked on:** new shared `musings` shape (voices wall). Suite **1325 tests** (19 new).
 

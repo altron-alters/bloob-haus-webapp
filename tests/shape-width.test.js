@@ -225,9 +225,9 @@ async function geometry({ index, root = "" }, viewport = 1440) {
 }
 
 describe("folder-index frame", () => {
-  /** The article layout up to and including its opening <article> tag → its class. */
+  /** The article's reading part (the layout includes it) up to its opening <article> tag → its class. */
   function articleClass(ctx) {
-    const layout = read("lib/visualizers/article/layout.njk").replace(/^---[\s\S]*?---\s*/, "");
+    const layout = read("themes/_base/partials/article-reading.njk");
     const end = layout.search(/<article class="article-page[^>]*>/);
     const opener = layout.match(/<article class="article-page[^>]*>/)[0];
     const env = new nunjucks.Environment(null, { autoescape: false });

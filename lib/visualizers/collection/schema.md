@@ -147,6 +147,7 @@ behavior (drag physics, Swiper) on top of markup that already exists.
 | `marbles` | Draggable marbles with collision + float | drag physics, search filtering |
 | `table` | One row per page: title + subtitle, then a column per `show_fields` entry | search filtering |
 | `index` | Lines grouped under `group_by` (monograph-index style), `show_fields` after each title | search filtering; empty groups hide |
+| `objects` | Every page as its closed object (marbles as glass, notes as their tip, others as cards), on themes with objects | a click shows the peek first; "Go to its page" opens it fully |
 
 ### `rest:` — the pages the main display left out
 

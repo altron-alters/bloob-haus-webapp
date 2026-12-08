@@ -811,3 +811,27 @@ a.button:focus-visible {
   border-color: rgba(255, 255, 255, 0.4);
   color: var(--color-accent);
 }
+
+/* ============================================================
+   The new article look (2026-11-03, the base haus's "sheet on the background"):
+   an article sits on a soft white sheet over the watercolor instead of straight on it.
+   melt keeps its own palette, green and white, soft and textured, by day and by night
+   (Leon, 2026-11-03). No blur and no blend modes, so it stays cheap to draw.
+   ============================================================ */
+:root {
+  --melt-sheet: rgba(255, 255, 255, 0.66);
+  --melt-sheet-border: rgba(255, 255, 255, 0.8);
+  --melt-sheet-shadow: 0 30px 60px -36px rgba(46, 26, 61, 0.45);
+}
+.article-page {
+  background: var(--melt-sheet);
+  border: 1px solid var(--melt-sheet-border);
+  border-radius: 22px;
+  box-shadow: var(--melt-sheet-shadow);
+  margin-top: 84px;
+  margin-bottom: 64px;
+  padding-left: clamp(20px, 5vw, 56px);
+  padding-right: clamp(20px, 5vw, 56px);
+  --article-padding-top: 44px;
+  --article-padding-bottom: 56px;
+}
