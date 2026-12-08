@@ -6,7 +6,9 @@ and the record goes back in. Spin it by hand the way a letter turns: drag sidewa
 with your finger, flick it and it carries on, and it comes to rest on the nearest side (spinning
 tucks the record in but leaves the page open). A vertical swipe still scrolls the page. When the
 page opens some other way (arriving from another page of the site, a `#link`), the record comes
-out to match.
+out to match. Two fingers bring the sleeve close to see the covers' details (up to 4 times,
+the page staying put) and it springs back when you let go; a trackpad pinch does the same. While
+it is close it holds still and draws sharper.
 
 | key | required | default | meaning |
 |---|---|---|---|
