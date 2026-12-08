@@ -10,6 +10,7 @@
   --text-light:   #555555;
   --border-color: rgba(91, 93, 211, 0.15);
   --card-bg:      #ffffff;
+  --link-color:   var(--accent-color);
   --color-mint:   #b6fad1;
   --color-orange: #e0643d;
   /* Certification plaque metals (award-badge visualizer: LEED and similar plaques) */
@@ -25,6 +26,7 @@
   /* Typography */
   --font-body:    'Satoshi', sans-serif;
   --font-heading: 'Satoshi', sans-serif;
+  --font-label:   'Satoshi', sans-serif;
 
   /* Spacing */
   --spacing-xs: 0.5rem;

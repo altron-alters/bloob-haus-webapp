@@ -43,4 +43,8 @@
 {% include "partials/iframe-resize.njk" %}
 
 <!-- Visualizer JS (auto-generated) -->
+{% if bloobObjects %}
+<!-- The engine's toolbox (opening, the 3D sleeve's assembly), only on a page with an object -->
+<script src="{{ '/assets/js/bloob-engine.js' | url }}"></script>
+{% endif %}
 <!--bloob:visualizer-js-->

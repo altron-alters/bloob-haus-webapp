@@ -27,8 +27,14 @@
         rel="stylesheet"
     />
 
+    {% if bloobObjects %}
+    <!-- The engine's head lines: how this page's object starts, before anything draws it -->
+    {% bloobHeadInit bloobPageId %}
+    {% endif %}
+
     <!-- Stylesheets: carousel → theme → tokens/overrides -->
     <link rel="stylesheet" href="{{ "/assets/css/base.css" | url }}" />
+    {% if bloobObjects %}<link rel="stylesheet" href="{{ "/assets/css/bloob-engine.css" | url }}" />{% endif %}
     <link rel="stylesheet" href="{{ "/assets/css/swiper-bundle.min.css" | url }}" />
     <link rel="stylesheet" href="{{ "/assets/css/theme.min.css" | url }}" />
     <link rel="stylesheet" href="{{ "/assets/css/main.css" | url }}" />

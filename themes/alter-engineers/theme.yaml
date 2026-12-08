@@ -6,6 +6,12 @@ name: alter-engineers
 version: "1.0.0"
 description: "Alter Engineers MEP engineering consultancy — Bay Area"
 
+# The engine may draw template shapes here (the vinyl sleeve, 2026-12-08), inside the site's own
+# nav and footer. A page drops that frame with hide_nav / hide_footer. The engine's files load only
+# on a page that draws an object (layouts/base.njk), and the haus's tool belt stays off through
+# features.tool_belt: false in the content repo's _bloob-settings.md.
+objects: true
+
 feature_defaults:
   image_zoom: false
   search: false
