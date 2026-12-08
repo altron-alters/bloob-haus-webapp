@@ -8,7 +8,8 @@ tucks the record in but leaves the page open). A vertical swipe still scrolls th
 page opens some other way (arriving from another page of the site, a `#link`), the record comes
 out to match. Two fingers bring the sleeve close to see the covers' details (up to 4 times,
 the page staying put) and it springs back when you let go; a trackpad pinch does the same. While
-it is close it holds still and draws sharper.
+it is close it holds still and draws sharper, and one finger moves it around. The line under the
+sleeve is a button too, with a soft ring pulsing out from it until the record has been out once.
 
 | key | required | default | meaning |
 |---|---|---|---|

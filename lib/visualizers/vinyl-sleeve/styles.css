@@ -27,8 +27,16 @@
 .vinyl-title { margin: 4px 0 0; font-family: var(--font-heading, serif); font-size: 1.35rem; text-align: center; color: var(--text-color); }
 .vinyl-subtitle { margin: -4px 0 0; font: italic 1rem/1.4 var(--font-body, serif); color: var(--text-light); text-align: center; }
 .vinyl-subtitle:empty { display: none; }
-.vinyl-hint { margin: 0; font: 500 0.78rem/1.3 var(--font-label, sans-serif); color: var(--text-light); opacity: 0; transition: opacity .4s; }
-html.bh-js .bloob-object--vinyl-sleeve[data-state="closed"] .vinyl-hint { opacity: .8; }
+/* The hint is a button too (it takes the record out), so it looks like one; the sleeve stays the
+   control for keyboards and screen readers. Without script it could do nothing, so it hides. */
+.vinyl-hint { position: relative; margin: 4px 0 0; padding: 8px 16px; border: 1px solid var(--border-color, currentColor); border-radius: var(--border-radius-sm, 6px); background: none; cursor: pointer; font: 500 0.78rem/1.3 var(--font-label, sans-serif); color: var(--text-color); visibility: hidden; opacity: 0; transition: opacity .4s, visibility .4s, border-color .2s; }
+html.bh-js .bloob-object--vinyl-sleeve[data-state="closed"] .vinyl-hint { visibility: visible; opacity: .9; }
+.vinyl-hint:hover { border-color: var(--accent-color, currentColor); }
+/* It says "press me": a soft ring goes out from it now and then, until the record has been out once. */
+.vinyl-hint::before { content: ""; position: absolute; inset: -1px; border: 2px solid var(--accent-color, currentColor); border-radius: inherit; opacity: 0; pointer-events: none; }
+html.bh-js .bloob-object--vinyl-sleeve[data-state="closed"]:not(.has-opened) .vinyl-hint::before { animation: vinyl-hint-ring 2.6s ease-out 1.2s infinite; }
+@keyframes vinyl-hint-ring { 0% { inset: -1px; opacity: .7; } 75%, 100% { inset: -10px; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .vinyl-hint::before { animation: none !important; } }
 @media (hover: none) { .vinyl-hint { font-size: 0; } .vinyl-hint::after { content: "Tap the sleeve to take out the record"; font-size: 0.78rem; } }
 
 .bloob-object--vinyl-sleeve .bloob-object__open { width: 100%; overflow: hidden; max-height: calc(var(--open) * var(--full-height, 100000px)); }
