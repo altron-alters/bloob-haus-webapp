@@ -1220,3 +1220,14 @@ html { margin-top: 0 !important; }
 }
 /* Services path (::: services style=path), 2026-11-30: the first stop's dot is orange. */
 .services { --services-path-start: var(--color-orange); }
+
+/* ============================================================
+   OBJECTS DRAWN BY THE ENGINE (the vinyl sleeve, 2026-12-08)
+   An object that is the page sits below the fixed nav, with the
+   same space above it as an article, and room before the footer.
+   ============================================================ */
+.entry-content > .bloob-object,
+.entry-content > [data-pagefind-body] > .bloob-object {
+  margin-top: var(--article-padding-top);
+  margin-bottom: var(--spacing-lg);
+}
