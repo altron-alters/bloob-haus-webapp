@@ -56,7 +56,8 @@ design. *Leon, 2026-11-23.*
    object itself up to 4 times (#35), so this is what a visitor sees. *Default. Leon,
    2026-11-14.*
 35. **An object can be looked at closer.** Two fingers on an object enlarge it in place and move it
-    with the fingers, the page staying where it is; letting go springs it back. A trackpad pinch does
+    with the fingers, the page staying where it is; once it is large, one finger moves it around;
+    lifting the last finger springs it back. A trackpad pinch does
     the same, the enlarged object following the pointer until it leaves. While it is large it holds
     still and draws sharper. The browser's own zoom still works everywhere else. *Firm. Leon,
     2026-12-08, the vinyl sleeve on a phone: "objects are objects". `visualizers.md` → "Look

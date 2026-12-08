@@ -1,7 +1,8 @@
 /**
  * Objects are objects: you can look closer (Leon, 2026-12-08, the vinyl sleeve on a phone). A
  * two-finger pinch on an object's [data-bloob-zoom] part enlarges it in place and moves it with
- * the fingers; the page stays where it is; letting go springs it back. On a computer a trackpad
+ * the fingers (then one finger is enough to move it around: "so i can move the object to look at
+ * different things"); the page stays where it is; lifting the last finger springs it back. On a computer a trackpad
  * pinch (ctrl + wheel) does the same. The object hears bloob:zoom ({ scale, active }), so a 3D
  * shape can hold still and draw sharper. Skips the browser part without Chromium.
  */
@@ -10,7 +11,7 @@ import { build } from "esbuild";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { pinchTransform, wheelScale } from "../../lib/visualizers/_engine/zoom.js";
+import { followFingers, wheelScale } from "../../lib/visualizers/_engine/zoom.js";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const engineCss = fs.readFileSync(path.join(ROOT, "lib/visualizers/_engine/engine.css"), "utf-8");
@@ -22,16 +23,22 @@ beforeAll(async () => {
 afterAll(async () => browser?.close());
 
 describe("looking closer at an object", () => {
-  it("a pinch scales it by how far the fingers spread, about where they started, and moves it with them", () => {
-    const start = [{ x: 100, y: 200 }, { x: 200, y: 200 }];
-    expect(pinchTransform(start, [{ x: 50, y: 200 }, { x: 250, y: 200 }])).toEqual({ scale: 2, x: 0, y: 0, origin: { x: 150, y: 200 } });
-    expect(pinchTransform(start, [{ x: 70, y: 230 }, { x: 270, y: 230 }])).toMatchObject({ scale: 2, x: 20, y: 30 });
+  it("two fingers spread it about the point between them, which stays under the fingers", () => {
+    const t = followFingers({ scale: 1, x: 0, y: 0 }, [{ x: 100, y: 200 }, { x: 200, y: 200 }], [{ x: 50, y: 200 }, { x: 250, y: 200 }]);
+    expect(t).toEqual({ scale: 2, x: -150, y: -200 });
+    expect(t.x + t.scale * 150).toBe(150); // the object's point (150, 200) is still under the fingers
+  });
+
+  it("moving the fingers moves it with them, so every part of it can be brought into view", () => {
+    const from = { scale: 2, x: -150, y: -200 };
+    expect(followFingers(from, [{ x: 150, y: 200 }], [{ x: 100, y: 150 }])).toEqual({ scale: 2, x: -200, y: -250 }); // one finger
+    expect(followFingers(from, [{ x: 100, y: 200 }, { x: 200, y: 200 }], [{ x: 70, y: 230 }, { x: 170, y: 230 }])).toEqual({ scale: 2, x: -180, y: -170 }); // two together
   });
 
   it("never shrinks below its own size, and stops at four times", () => {
     const start = [{ x: 100, y: 0 }, { x: 200, y: 0 }];
-    expect(pinchTransform(start, [{ x: 140, y: 0 }, { x: 160, y: 0 }]).scale).toBe(1);
-    expect(pinchTransform(start, [{ x: 0, y: 0 }, { x: 1000, y: 0 }]).scale).toBe(4);
+    expect(followFingers({ scale: 1, x: 0, y: 0 }, start, [{ x: 140, y: 0 }, { x: 160, y: 0 }]).scale).toBe(1);
+    expect(followFingers({ scale: 1, x: 0, y: 0 }, start, [{ x: 0, y: 0 }, { x: 1000, y: 0 }]).scale).toBe(4);
   });
 
   it("a trackpad pinch (ctrl + wheel) grows it in small steps, within the same bounds", () => {
@@ -50,7 +57,7 @@ describe("looking closer at an object", () => {
     const touch = (type, pts) => page.evaluate(([type, pts]) => {
       const el = document.getElementById("thing");
       const list = pts.map(([x, y], i) => new Touch({ identifier: i + 1, target: el, clientX: x, clientY: y }));
-      el.dispatchEvent(new TouchEvent(type, { touches: type === "touchend" ? [] : list, targetTouches: type === "touchend" ? [] : list, changedTouches: list, bubbles: true, cancelable: true }));
+      el.dispatchEvent(new TouchEvent(type, { touches: list, targetTouches: list, changedTouches: list, bubbles: true, cancelable: true })); // on touchend: the fingers still down
     }, [type, pts]);
     await touch("touchstart", [[120, 170], [220, 170]]);
     await touch("touchmove", [[70, 170], [270, 170]]);
@@ -58,7 +65,13 @@ describe("looking closer at an object", () => {
     expect(during.t).toContain("scale(2)");
     expect(during.z).toBe(true);
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
-    await touch("touchend", [[70, 170], [270, 170]]);
+    await touch("touchend", [[270, 170]]); // one finger lifts: still large, and that finger moves it
+    await page.waitForTimeout(450);
+    expect(await page.$eval("#thing", (e) => e.classList.contains("bh-zooming"))).toBe(true);
+    const before = await page.$eval("#thing", (e) => e.getBoundingClientRect().left);
+    await touch("touchmove", [[230, 170]]);
+    expect(await page.$eval("#thing", (e) => e.getBoundingClientRect().left)).toBeCloseTo(before - 40, 0);
+    await touch("touchend", []);
     await page.waitForTimeout(600);
     expect(await page.$eval("#thing", (e) => e.style.transform)).toBe("");
     expect(await page.$eval("#thing", (e) => e.classList.contains("bh-zooming"))).toBe(false);

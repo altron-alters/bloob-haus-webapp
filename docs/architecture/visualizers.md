@@ -296,8 +296,9 @@ replaces the baked look afterwards, which it does without a jump.
 ## Look closer (Leon, 2026-12-08)
 
 Every object can be looked at closer, the way you hold a thing near your eyes: **two fingers
-enlarge it in place, up to 4 times, and move it with the fingers; the page stays where it is;
-letting go springs it back.** On a computer a trackpad pinch does the same (ctrl + wheel, or
+enlarge it in place, up to 4 times, and move it with the fingers; once it is large one finger is
+enough to move it around, to look at different parts; the page stays where it is; lifting the
+last finger springs it back.** On a computer a trackpad pinch does the same (ctrl + wheel, or
 Safari's gesture events); there is no letting go on a trackpad, so the enlarged object follows the
 pointer like a magnifying glass and springs back when the pointer leaves it, on a click, a plain
 scroll or Escape. Leon asked for it on the vinyl sleeve on a phone: "objects are objects".
