@@ -6,6 +6,12 @@ Development session history and completed work.
 
 ## Session Log
 
+### Session 79 — December 9, 2026: no date pills inside a vinyl sleeve (AE fork, branch `vinyl-sleeve-no-dates`)
+**Worked on:** Leon: by default the vinyl sleeve shouldn't show the created and updated date pills at all.
+
+- **A template shape can give a page's starting settings:** its manifest's `settings` (`{ key: { type, default, description } }`, the form every visualizer's manifest uses); the page's `::: settings` block wins key by key (`shapeSettingsWithDefaults` in `scripts/utils/template-shapes.js`, called in `preprocess-content.js` once the engine draws the page; tested in `tests/utils/template-shapes.test.js`). Only shapes whose manifest has `settings` change; today that is the vinyl sleeve alone.
+- **vinyl-sleeve:** `show_date_created` and `show_date_updated` default `false`; `on` in a `::: settings` block brings a pill back (`schema.md`).
+
 ### Session 78 — December 8, 2026: the objects engine on alterengineers.com, the vinyl sleeve spins (AE fork, branch `upstream-merge-2026-12-08`, merged into the fork's main and live)
 **Worked on:** the AE fork merged Leon's main (195 commits: the objects engine, vinyl sleeve, letter, compass and more) so a vault note with `bloob-shape: vinyl-sleeve` (Halloween 2026) can live on alterengineers.com inside the site's nav and footer.
 
